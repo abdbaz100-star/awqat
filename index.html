@@ -944,6 +944,18 @@ body.quran-reader #mushafBody{flex:1}
 @media(max-width:640px){
   body.quran-reader .mushaf{padding:18px 14px 12px}
 }
+
+/* ===== توسيط صفحة المصحف عموديًا =====
+   الصفحة تملأ ارتفاع القراءة المتاح بهامش ٨px أعلى وأسفل فقط، فلا قصّ
+   ولا فراغ سفلي كبير. إن زاد المحتوى (خط كبير/شاشة قصيرة) تنمو الصفحة
+   وتُمرَّر بدل أن تُقصّ، وتبقى الأسطر الخمسة عشر كما هي. */
+#readerBox{min-height:100%;display:flex;flex-direction:column;padding:8px 0}
+body.quran-reader .mushaf{width:100%;margin-block:auto;padding-block:16px;
+  min-height:calc(100dvh - env(safe-area-inset-top,0px)
+    - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 16px)}
+body.quran-reader.quran-mini .mushaf{
+  min-height:calc(100dvh - env(safe-area-inset-top,0px)
+    - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 102px)}
 </style>
 </head>
 <body>
@@ -1166,7 +1178,7 @@ body.quran-reader #mushafBody{flex:1}
           <div id="surahList"><div class="qnote">جارٍ تحميل المصحف…</div></div>
         </div>
         <div id="juzPane" style="display:none"><div class="juz-grid" id="juzGrid"></div></div>
-        <p class="qsource">النص بالرسم العثماني من مصدر Tanzil، والخط Uthmanic Hafs من مجمع الملك فهد لطباعة المصحف الشريف. تخطيط الصفحات والأسطر مطابق لمصحف المدينة النبوية القياسي (طبعة مجمع الملك فهد ١٤٢١هـ، رواية حفص): ٦٠٤ صفحات، ١٥ سطرًا في الصفحة — عدا الصفحتين الأوليين فهما ٨ أسطر كما في المطبوع — وكل صفحة تنتهي بنهاية آية. بيانات التخطيط من مكتبة القرآن العالمية QUL (رخصة CC BY 4.0). النص والخط والبيانات مضمّنة داخل التطبيق، فالقراءة تعمل دون اتصال بعد فتح القسم؛ التلاوة الصوتية تحتاج إلى اتصال. آخر موضع يُستعاد داخل الجلسة ويُحفظ في رابط الصفحة لاستعادته عند إعادة فتح الرابط نفسه؛ العلامة المرجعية تبقى لهذه الجلسة.</p>
+        <p class="qsource">النص بالرسم العثماني من مصدر Tanzil، والخط Uthmanic Hafs من مجمع الملك فهد لطباعة المصحف الشريف. تخطيط الصفحات والأسطر مطابق لمصحف المدينة النبوية القياسي (طبعة مجمع الملك فهد ١٤٢١هـ، رواية حفص): ٦٠٤ صفحات، ١٥ سطرًا في الصفحة — عدا الصفحتين الأوليين فهما ٨ أسطر كما في المطبوع — وكل صفحة تنتهي بنهاية آية. بيانات التخطيط من مكتبة القرآن العالمية QUL (رخصة CC BY 4.0). النص والخط والبيانات مضمّنة داخل التطبيق، فالقراءة تعمل دون اتصال بعد فتح القسم؛ التلاوة الصوتية تحتاج إلى اتصال. آخر صفحة وموضع قراءة يُحفظان على هذا الجهاز ويُستعادان عند الضغط على زر القرآن حتى بعد إغلاق التطبيق؛ العلامة المرجعية تبقى لهذه الجلسة.</p>
       </section>
     </div>
 
@@ -1235,7 +1247,7 @@ body.quran-reader #mushafBody{flex:1}
         <span class="pg" id="pageInfo"></span>
         <button type="button" id="pageNext">الصفحة التالية</button>
       </div>
-      <div class="reader-hint">المس الصفحة للأدوات · اسحب لليسار للتالية ولليمين للسابقة</div>
+      <div class="reader-hint">المس الصفحة للأدوات · اسحب يمينًا للتالية ويسارًا للسابقة</div>
     </div>
   </main>
 
@@ -1976,15 +1988,18 @@ function showView(name){
  if(name==="quran"){
   loadQuran();
   if(wasQuran){
-   /* ضغط «القرآن» وأنت فيه: إن كنت تقرأ أخفِ الأدوات، وإن كنت في الفهرس ابقَ فيه */
+   /* ضغط «القرآن» وأنت تقرأ يخفي الأدوات، وأنت في الفهرس يفتح آخر صفحة مباشرة */
    if($("readerBox").style.display!=="none")hideQuranTools();
+   else if(Q.loaded)openReaderDirect();
+   else Q.pendingDirect=true;
    return;
   }
   /* QURAN-UX-01: الدخول إلى القرآن يفتح المصحف مباشرة في وضع القراءة */
   if(Q.loaded)openReaderDirect();
   else Q.pendingDirect=true;
  }else{
-  if(document.body.classList.contains("quran-reader"))Q.savedScroll=$("view-quran").scrollTop;
+  /* مغادرة القرآن إلى قسم آخر تحفظ آخر صفحة وموضع قبل الانتقال */
+  if(Q.loaded)saveQuranPos();
   Q.pendingDirect=false;
   stopAudio();
   document.body.classList.remove("quran-reader");
@@ -2149,6 +2164,21 @@ var RECITERS=[
 var Q={loaded:false,loading:false,page:1,font:26,selected:-1,playing:-1,
        bookmark:-1,last:-1,reciter:0,speed:1,mode:"surah",queueEnd:-1,isPlaying:false,
        tools:false,pendingDirect:false,savedScroll:0,hashTarget:null};
+/* ذاكرة القراءة: آخر صفحة وآية وموضع تمرير، محفوظة على الجهاز نفسه
+   لتبقى بعد إغلاق التطبيق. أول زيارة بلا حفظ تفتح الصفحة الأولى. */
+var QURAN_POS_KEY="awqat-quran-reading-position-v1";
+function restoreQuranPos(){
+ try{
+  var raw=localStorage.getItem(QURAN_POS_KEY);
+  if(!raw)return;
+  var p=JSON.parse(raw),page=parseInt(p.page,10),
+      ayah=parseInt(p.ayah,10),scroll=parseFloat(p.scroll);
+  if(!(page>=1&&page<=604))return;
+  if(!(ayah>=0&&ayah<6236)||QURAN_PAGE[ayah]!==page)ayah=pageAyahs[page][0];
+  Q.page=page;Q.last=ayah;Q.selected=ayah;
+  Q.savedScroll=(isFinite(scroll)&&scroll>0)?scroll:0;
+ }catch(e){}
+}
 var surahStart=[],pageAyahs=[],juzStartG=[],normAyahs=[];
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d]})}
 function normAr(s){
@@ -2276,8 +2306,11 @@ function fitMushafLines(){
  var w=body.clientWidth;
  if(w<50)return;
  var factor=Math.max(.85,Math.min(1.18,Q.font/26));
- /* الأساس من العرض، ومحدود بالارتفاع حتى تسع الصفحة كلها الشاشة */
- var byHeight=(window.innerHeight-130)/(15*1.95);
+ /* الأساس من العرض، ومحدود بارتفاع منطقة الأسطر الفعلي المتاح
+    (بعد الهوامش الآمنة والمشغل الصغير) حتى تسع الصفحة كلها الشاشة */
+ var viewH=$("view-quran").clientHeight;
+ var availH=viewH>200?viewH-112:0;
+ var byHeight=(availH>200?availH:window.innerHeight-130)/(15*1.95);
  var base=Math.max(16,Math.min(31,Math.min(w/16.2,byHeight)*factor));
  body.style.setProperty("--mfont",base+"px");
  Array.prototype.forEach.call(body.querySelectorAll(".mline-in"),function(el){
@@ -2330,7 +2363,7 @@ function quranReady(){
   &&QURAN_PAGE.length===6236&&QURAN_JUZ.length===6236;
 }
 function initQuran(){
- Q.loaded=true;Q.loading=false;buildQuranIndex();
+ Q.loaded=true;Q.loading=false;buildQuranIndex();restoreQuranPos();
  renderSurahList($("qSearch").value||"");renderJuzGrid();renderContinue();
  if($("ayahSearch").value)searchAyahs($("ayahSearch").value);
  if(document.fonts&&document.fonts.load){
@@ -2462,9 +2495,11 @@ function openReader(page,focusG,keepPos){
  renderPage(page,focusG,keepPos);
  syncAudioBar();
 }
-/* الدخول المباشر: آخر صفحة وموضع داخل الجلسة، أو من رابط #quran/صفحة/آية، أو الصفحة الأولى */
+/* الدخول المباشر من زر القرآن: آخر صفحة وآية وموضع محفوظة على الجهاز،
+   فإن لم يوجد حفظ فمن رابط #quran/صفحة/آية إن وُجد، وإلا الصفحة الأولى */
 function openReaderDirect(){
  if(!Q.loaded)return;
+ if(Q.last>=0){Q.hashTarget=null;openReader(Q.page,-1,true);return}
  if(Q.hashTarget){
   var ht=Q.hashTarget;Q.hashTarget=null;
   var g=(typeof ht.g==="number"&&ht.g>=0&&ht.g<6236&&QURAN_PAGE[ht.g]===ht.page)
@@ -2473,11 +2508,10 @@ function openReaderDirect(){
   openReader(ht.page,g);
   return;
  }
- if(Q.last>=0){openReader(Q.page,-1,true);return}
  openReader(1,-1);
 }
 function closeReader(){
- if(document.body.classList.contains("quran-reader"))Q.savedScroll=$("view-quran").scrollTop;
+ saveQuranPos();
  stopAudio();
  $("readerBox").style.display="none";
  $("quranHome").style.display="";
@@ -2528,25 +2562,48 @@ function hideQuranTools(){
 function syncAudioBar(){
  var bar=$("audioBar");
  var show=readerOpen()&&(Q.tools||Q.isPlaying||Q.playing>=0);
+ var mini=show&&!Q.tools;
+ var wasMini=document.body.classList.contains("quran-mini");
  bar.classList.toggle("show",show);
- bar.classList.toggle("mini",show&&!Q.tools);
- document.body.classList.toggle("quran-mini",show&&!Q.tools);
+ bar.classList.toggle("mini",mini);
+ document.body.classList.toggle("quran-mini",mini);
+ /* ظهور المشغل الصغير أو اختفاؤه يغيّر ارتفاع القراءة المتاح:
+    أعد ضبط الأسطر على الارتفاع الجديد حتى لا تُقصّ ولا يبقى فراغ كبير */
+ if(wasMini!==mini&&readerOpen()&&window.requestAnimationFrame)
+  requestAnimationFrame(fitMushafLines);
 }
-/* حفظ آخر موضع: داخل الجلسة + في رابط الصفحة لاستعادته عند إعادة فتح الرابط نفسه */
+/* حفظ آخر موضع بدقة: الصفحة والآية وموضع التمرير في localStorage على
+   الجهاز نفسه، فيبقى بعد إغلاق التطبيق. يُستدعى عند تغيير الصفحة أو
+   الآية أو التمرير أو مغادرة القرآن أو إخفاء التطبيق/إغلاقه. */
 function saveQuranPos(){
- if(!Q.loaded||!readerOpen())return;
- var g=Q.selected>=0?Q.selected:Q.last;
- if(g<0)return;
- try{history.replaceState(null,"","#quran/"+Q.page+"/"+g)}catch(e){}
+ if(!Q.loaded||Q.last<0)return;
+ if(readerOpen())Q.savedScroll=$("view-quran").scrollTop;
+ var g=(Q.selected>=0&&QURAN_PAGE[Q.selected]===Q.page)?Q.selected:Q.last;
+ if(QURAN_PAGE[g]!==Q.page)g=pageAyahs[Q.page][0];
+ Q.last=g;
+ try{
+  localStorage.setItem(QURAN_POS_KEY,JSON.stringify(
+   {page:Q.page,ayah:g,scroll:Math.round(Q.savedScroll||0)}));
+ }catch(e){}
+ if(readerOpen())
+  try{history.replaceState(null,"","#quran/"+Q.page+"/"+g)}catch(e){}
 }
+window.addEventListener("pagehide",saveQuranPos);
+document.addEventListener("visibilitychange",function(){
+ if(document.visibilityState==="hidden")saveQuranPos();
+});
 function clearQuranHash(){
  try{
   if(/^#quran(\/|$)/.test(location.hash))
    history.replaceState(null,"",location.pathname+location.search);
  }catch(e){}
 }
+var quranScrollSaveTimer=null;
 $("view-quran").addEventListener("scroll",function(){
- if(readerOpen())Q.savedScroll=this.scrollTop;
+ if(!readerOpen())return;
+ Q.savedScroll=this.scrollTop;
+ clearTimeout(quranScrollSaveTimer);
+ quranScrollSaveTimer=setTimeout(saveQuranPos,120);
 },{passive:true});
 /* أي استخدام للأدوات يؤجّل إخفاءها */
 ["pointerdown","focusin"].forEach(function(ev){
@@ -2670,7 +2727,7 @@ function playG(g){
   Q.isPlaying=false;applyHighlights();updateAudioInfo();
   $("abSub").textContent="تعذّر التشغيل — تحقق من الاتصال";
  });
- applyHighlights();updateAudioInfo();updateBookmarkUI();
+ applyHighlights();updateAudioInfo();updateBookmarkUI();saveQuranPos();
  var el=$("mushafBody").querySelector('[data-g="'+g+'"]');
  if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
 }
@@ -2855,7 +2912,7 @@ $("mushafPage").addEventListener("pointerup",function(e){
  else showQuranTools();
 },{passive:true});
 $("mushafPage").addEventListener("pointercancel",function(){tapStart=null},{passive:true});
-/* السحب لليسار: الصفحة التالية — السحب لليمين: الصفحة السابقة */
+/* السحب من اليسار إلى اليمين: الصفحة التالية — ومن اليمين إلى اليسار: السابقة */
 var touchStart=null;
 $("mushafPage").addEventListener("touchstart",function(e){
  touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()};
@@ -2868,8 +2925,8 @@ $("mushafPage").addEventListener("touchend",function(e){
  touchStart=null;
  if(Math.abs(dx)>14||Math.abs(dy)>14)suppressAyahClickUntil=Date.now()+450;
  if(Math.abs(dx)>=64&&Math.abs(dx)>Math.abs(dy)*1.4&&dt<900){
-  if(dx<0&&Q.page<604)renderPage(Q.page+1,-1);
-  else if(dx>0&&Q.page>1)renderPage(Q.page-1,-1);
+  if(dx>0&&Q.page<604)renderPage(Q.page+1,-1);
+  else if(dx<0&&Q.page>1)renderPage(Q.page-1,-1);
   if(Q.tools)armQuranToolsTimer();
  }
 },{passive:true});
@@ -2887,15 +2944,20 @@ buildControls();buildDial();renderAdhkar();
 $("foot").textContent=t().foot;
 tick();
 setInterval(tick,1000);
-/* إعادة فتح رابط المصحف نفسه (#quran/صفحة/آية) تستعيد آخر موضع مباشرة في وضع القراءة */
+/* عند تشغيل التطبيق تُفتح أوقات الصلاة أولًا دائمًا، ولا يُفتح القرآن
+   تلقائيًا. رابط #quran/صفحة/آية يبقى هدفًا احتياطيًا لزر القرآن فقط
+   إن لم يوجد موضع محفوظ على الجهاز. */
 (function(){
  var m=/^#quran\/(\d+)(?:\/(\d+))?$/.exec(location.hash||"");
  if(!m)return;
  var pg=parseInt(m[1],10);
  if(pg<1||pg>604)return;
  Q.hashTarget={page:pg,g:m[2]!==undefined?parseInt(m[2],10):-1};
- showView("quran");
 })();
+/* استعادة الصفحة من ذاكرة المتصفح بعد إغلاق التطبيق تعود للرئيسية أيضًا */
+window.addEventListener("pageshow",function(e){
+ if(e.persisted)showView("times");
+});
 </script>
 </body>
 </html>
