@@ -1510,28 +1510,65 @@ function updateArrow(){
  var rot=S.heading==null?b:b-S.heading;
  $("qiblaArrow").setAttribute("transform","rotate("+rot.toFixed(1)+" 150 150)");
 }
-$("compassBtn").addEventListener("click",function(){
- var L=t();
+/* البوصلة الحية: تُفعَّل تلقائيًا عند أول لمسة في أي مكان بالتطبيق
+   (آيفون يشترط لمسة واحدة لطلب إذن الحساسات)، ويُخفى زر التفعيل بعدها. */
+var compassBusy=false,compassListening=false,compassGot=false,compassTimer=null;
+function autoCompass(){activateCompass()}
+function stopAutoCompass(){
+ window.removeEventListener("touchend",autoCompass);
+ window.removeEventListener("click",autoCompass);
+ window.removeEventListener("keydown",autoCompass);
+}
+function activateCompass(){
+ if(compassBusy)return;
+ function checkHeading(){
+  clearTimeout(compassTimer);
+  compassTimer=setTimeout(function(){
+   if(!compassGot){ /* لم تصل قراءة: أعد إظهار الزر للمحاولة مجددًا */
+    $("compassState").textContent=t().compassOff;
+    $("compassBtn").style.display="";
+   }
+  },2500);
+ }
  function listen(){
-  var got=false;
-  function handler(e){
-   var h=null;
-   if(typeof e.webkitCompassHeading==="number")h=e.webkitCompassHeading;
-   else if(e.absolute&&typeof e.alpha==="number")h=360-e.alpha;
-   if(h!=null){S.heading=h;got=true;updateArrow();$("compassState").textContent=L.compassOn}
+  compassBusy=false;
+  stopAutoCompass();
+  $("compassBtn").style.display="none";
+  if(!compassListening){
+   compassListening=true;
+   function handler(e){
+    var h=null;
+    if(typeof e.webkitCompassHeading==="number")h=e.webkitCompassHeading;
+    else if(e.absolute&&typeof e.alpha==="number")h=360-e.alpha;
+    if(h!=null){
+     S.heading=h;compassGot=true;updateArrow();
+     $("compassState").textContent=t().compassOn;
+     $("compassBtn").style.display="none";
+    }
+   }
+   window.addEventListener("deviceorientationabsolute",handler,true);
+   window.addEventListener("deviceorientation",handler,true);
   }
-  window.addEventListener("deviceorientationabsolute",handler,true);
-  window.addEventListener("deviceorientation",handler,true);
-  setTimeout(function(){if(!got)$("compassState").textContent=L.compassOff},2500);
+  checkHeading();
+ }
+ function fail(){ /* رُفض الإذن: يبقى الزر ظاهرًا للمحاولة يدويًا */
+  compassBusy=false;
+  stopAutoCompass();
+  $("compassState").textContent=t().compassOff;
  }
  if(typeof DeviceOrientationEvent!=="undefined"&&
     typeof DeviceOrientationEvent.requestPermission==="function"){
+  compassBusy=true;
   DeviceOrientationEvent.requestPermission().then(function(r){
-   if(r==="granted")listen();else $("compassState").textContent=L.compassOff;
-  }).catch(function(){$("compassState").textContent=L.compassOff});
+   if(r==="granted")listen();else fail();
+  }).catch(fail);
  }else if(typeof DeviceOrientationEvent!=="undefined"){listen()}
- else $("compassState").textContent=L.compassOff;
-});
+ else fail();
+}
+$("compassBtn").addEventListener("click",activateCompass);
+window.addEventListener("touchend",autoCompass,{passive:true});
+window.addEventListener("click",autoCompass);
+window.addEventListener("keydown",autoCompass);
 
 function renderCalendar(now){
  var L=t(),loc="ar";
