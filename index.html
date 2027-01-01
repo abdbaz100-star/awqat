@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" href="assets/uthmanic-hafs.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/scheherazade-new.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 :root{
   --bg:#f7f2e7; --bg2:#f7f2e7; --card:#ffffff;
@@ -593,10 +594,22 @@ select#city{font-size:20px;min-height:26px}
 }
 
 /* ===== القرآن الكريم QURAN V1: مصحف بالخط العثماني ===== */
+/* خط KFGQPC العثماني لا يرسم بعض علامات الضبط (أهمها ۟ U+06DF الصفر
+   المستدير فوق الألف الصامتة، وۣ U+06E3، و۫ U+06EB) بل يضع مكانها
+   دائرة سوداء كبيرة. لذلك تُستثنى الرموز غير المدعومة من نطاقه هنا،
+   فتأخذها المتصفحات من خط Scheherazade New المدمج محليًا (المصمم
+   لعلامات المصحف) دون أي تغيير في نص القرآن نفسه. */
 @font-face{
   font-family:"UthmanicHafs";
   src:url("assets/uthmanic-hafs.woff2") format("woff2");
   font-weight:400;font-style:normal;font-display:swap;
+  unicode-range:U+0000-0600,U+0621-063A,U+0640-0657,U+065E,U+0660-0669,U+066E,U+0670-0671,U+06D6-06DE,U+06E0-06E2,U+06E4-06EA,U+06EC-06ED,U+0700-10FFFF;
+}
+@font-face{
+  font-family:"Scheherazade New";
+  src:url("assets/scheherazade-new.woff2") format("woff2");
+  font-weight:400;font-style:normal;font-display:swap;
+  unicode-range:U+0601-0620,U+063B-063F,U+0658-065D,U+065F,U+066A-066D,U+066F,U+0672-06D5,U+06DF,U+06E3,U+06EB,U+06EE-06FF;
 }
 .set-row select#city{font-size:17px;min-height:44px;padding:8px 30px 8px 12px;
   background-color:#faf5ea;border:1px solid var(--line);border-radius:12px;background-position:left 10px center}
@@ -631,20 +644,20 @@ body.quran-reader .datebar{display:none}
   text-align:center;min-height:74px;display:flex;flex-direction:column;justify-content:center;gap:2px}
 .juz-btn:active{transform:scale(.97)}
 .juz-btn b{font-size:16px;color:#43331a}
-.juz-btn span{font-family:"UthmanicHafs","Amiri",serif;font-size:15.5px;color:#6f5527;line-height:1.5}
+.juz-btn span{font-family:"UthmanicHafs","Scheherazade New","Amiri",serif;font-size:15.5px;color:#6f5527;line-height:1.5}
 .juz-btn small{font-size:11.5px;color:var(--muted);font-weight:700}
 .ayah-hit{display:block;width:100%;text-align:start;padding:12px 8px;border-bottom:1px dashed var(--line2)}
 .ayah-hit:last-child{border-bottom:none}
 .ayah-hit .hit-meta{font-size:12.5px;font-weight:800;color:#8a6a33;margin-bottom:3px}
-.ayah-hit .hit-text{font-family:"UthmanicHafs","Amiri",serif;font-size:20px;line-height:1.95;color:#2a2013}
+.ayah-hit .hit-text{font-family:"UthmanicHafs","Scheherazade New","Amiri",serif;font-size:20px;line-height:1.95;color:#2a2013}
 .qsource{text-align:center;color:var(--muted);font-size:12.5px;line-height:1.9;padding:14px 8px 4px}
-.surah-nm{font-family:"UthmanicHafs","Amiri",serif;font-size:22px}
+.surah-nm{font-family:"UthmanicHafs","Scheherazade New","Amiri",serif;font-size:22px}
 
 /* شريط المصحف العلوي */
 .mushaf-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;
   padding:10px 2px 9px;background:linear-gradient(180deg,#f7f0de 78%,rgba(247,240,222,0))}
 .mushaf-top .mt-title{flex:1;min-width:0;text-align:center}
-.mushaf-top .mt-surah{font-family:"UthmanicHafs","Amiri",serif;font-size:23px;line-height:1.35;color:#43331a;
+.mushaf-top .mt-surah{font-family:"UthmanicHafs","Scheherazade New","Amiri",serif;font-size:23px;line-height:1.35;color:#43331a;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mushaf-top .mt-sub{font-size:12px;font-weight:800;color:#8a6a33;line-height:1.3}
 .iconbtn{width:42px;height:42px;flex:0 0 42px;border-radius:14px;display:grid;place-items:center;
@@ -673,10 +686,10 @@ body.quran-reader .datebar{display:none}
 .surah-band{margin:2px 0 12px;padding:9px 10px 7px;text-align:center;border-radius:8px;
   background:linear-gradient(180deg,#f3e3ba,#ecd9ae 55%,#e6cf9c);
   border:1.5px solid #b9975a;box-shadow:inset 0 0 0 3px #fbf4df,inset 0 0 0 4px #d9c08a}
-.surah-band .sb-name{font-family:"UthmanicHafs","Amiri",serif;font-size:29px;line-height:1.5;color:#3d2c10}
+.surah-band .sb-name{font-family:"UthmanicHafs","Scheherazade New","Amiri",serif;font-size:29px;line-height:1.5;color:#3d2c10}
 .surah-band .sb-meta{font-size:12px;font-weight:800;color:#6f5527}
-.basmalah{font-family:"UthmanicHafs","Amiri",serif;font-size:27px;line-height:1.9;text-align:center;color:#1d1508;padding:2px 0 8px}
-.mushaf-text{font-family:"UthmanicHafs","Amiri",serif;color:#14100a;text-align:justify;
+.basmalah{font-family:"UthmanicHafs","Scheherazade New","Amiri",serif;font-size:27px;line-height:1.9;text-align:center;color:#1d1508;padding:2px 0 8px}
+.mushaf-text{font-family:"UthmanicHafs","Scheherazade New","Amiri",serif;color:#14100a;text-align:justify;
   line-height:2.35;word-spacing:.02em}
 .mushaf-text .ayah{border-radius:8px;padding:1px 1px;cursor:pointer;transition:background .25s ease}
 .mushaf-text .ayah:active{background:rgba(217,192,138,.35)}
@@ -2063,7 +2076,7 @@ function initQuran(){
  Q.loaded=true;Q.loading=false;buildQuranIndex();
  renderSurahList($("qSearch").value||"");renderJuzGrid();renderContinue();
  if($("ayahSearch").value)searchAyahs($("ayahSearch").value);
- if(document.fonts&&document.fonts.load)document.fonts.load('26px "UthmanicHafs"');
+ if(document.fonts&&document.fonts.load)document.fonts.load('26px "UthmanicHafs"');document.fonts.load('26px "Scheherazade New"','\u06DF\u06E3\u06EB');
 }
 function quranLoadFailed(n){
  Q.loading=false;
