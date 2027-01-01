@@ -703,6 +703,9 @@ body.quran-reader .datebar{display:none}
 }
 .mushaf-text .ayah.playing{background:rgba(232,207,150,.55);box-shadow:0 0 0 2px rgba(185,151,90,.35)}
 .mushaf-text .ayah.selected{background:rgba(217,192,138,.30);box-shadow:none}
+/* تركيز اللمس لا يترك إطارًا باقيًا حول الآية؛ حلقة التركيز للوحة المفاتيح فقط */
+.mushaf-text .ayah:focus{outline:none}
+.mushaf-text .ayah:focus-visible{outline:2px solid rgba(138,106,51,.75);outline-offset:1px}
 .mushaf-text .ayah.marked{box-shadow:inset 0 -3px 0 #b9975a}
 .mushaf-text .endmark{color:#8a6a33;white-space:nowrap}
 .mushaf-text.centered{text-align:center}
@@ -2626,7 +2629,9 @@ function showView(name){
   if(Q.loaded)saveQuranPos();
   Q.pendingDirect=false;
   closePageSheet(false);closeQMenu(false);closeQSearch(false);
+  closeAyahPopups();
   stopAudio();
+  clearAyahSelection();
   document.body.classList.remove("quran-reader");
   hideQuranTools();
   $("audioBar").classList.remove("show");
@@ -2809,6 +2814,25 @@ function clearTempAyahHighlights(){
    el.classList.remove("lp");el.classList.remove("selected");
    el.style.background="";el.style.boxShadow="";
   });
+}
+/* إنهاء التحديد المؤقت كاملًا: الحالة والكلاسات والأنماط المضمنة معًا،
+   لا إخفاء اللون فقط، فلا يعيده applyHighlights لاحقًا. آية التلاوة
+   الجارية/الموقوفة تبقى محددة داخليًا (لا ظل بيج لها أصلًا لأن
+   applyHighlights يستثنيها) حتى يعمل الاستئناف، والعلامة المرجعية
+   المحفوظة (marked) وآخر موضع قراءة (Q.last) لا يُمسّان. */
+function clearAyahSelection(){
+ cancelSearchHighlightTimer();
+ if(!(Q.playing>=0&&Q.selected===Q.playing))Q.selected=-1;
+ clearTempAyahHighlights();
+ if(Q.loaded){applyHighlights();updateAudioInfo();updateBookmarkUI();}
+}
+/* قفزة إلى آية محددة (بحث/فهرس/علامة/متابعة): تظليل مؤقت بمهلة،
+   يزول وحده إن لم يتفاعل المستخدم، وأي لمس/انتقال يلغيه فورًا */
+function armTempAyahHighlight(g){
+ cancelSearchHighlightTimer();
+ if(Q.isPlaying&&Q.playing===g)return;
+ searchHlG=g;
+ searchHlTimer=setTimeout(clearSearchHighlight,2600);
 }
 /* ذاكرة القراءة: آخر صفحة وآية وموضع تمرير، محفوظة على الجهاز نفسه
    لتبقى بعد إغلاق التطبيق. أول زيارة بلا حفظ تفتح الصفحة الأولى. */
@@ -3223,6 +3247,8 @@ function armQuranToolsTimer(){
  clearTimeout(quranToolsTimer);
  quranToolsTimer=setTimeout(function(){
   if(pageSheetOpen||qMenuOpen||qSearchOpen){armQuranToolsTimer();return}
+  if((typeof ayahMenuG==="number"&&ayahMenuG>=0)
+     ||(typeof ayahSheetG==="number"&&ayahSheetG>=0)){armQuranToolsTimer();return}
   if($("qSettings").classList.contains("open")){armQuranToolsTimer();return}
   var ae=document.activeElement;
   if(Q.kbFocus&&ae&&ae.closest
@@ -3243,6 +3269,11 @@ function hideQuranTools(){
  Q.tools=false;
  clearTimeout(quranToolsTimer);
  document.body.classList.remove("quran-tools");
+ /* إخفاء الأدوات يعني انتهاء التفاعل: يزول تظليل الآية المؤقت معها،
+    إلا إن كانت قائمة آية/لوحة تفسير مفتوحة فالتحديد لها حتى تُغلق */
+ if(!((typeof ayahMenuG==="number"&&ayahMenuG>=0)
+     ||(typeof ayahSheetG==="number"&&ayahSheetG>=0)))
+  clearAyahSelection();
  $("qSettings").classList.remove("open");
  $("readerSettings").classList.remove("on");
  syncAudioBar();
@@ -3289,7 +3320,7 @@ function clearQuranHash(){
 }
 var quranScrollSaveTimer=null;
 $("view-quran").addEventListener("scroll",function(){
- if(ayahMenuG>=0)closeAyahMenu(true);
+ if(ayahMenuG>=0){closeAyahMenu(true);clearAyahSelection();}
  if(!readerOpen())return;
  Q.savedScroll=this.scrollTop;
  clearTimeout(quranScrollSaveTimer);
@@ -3313,17 +3344,18 @@ function renderPage(page,focusG,keepPos){
  Q.page=page;
  var gs=pageAyahs[page];
  if(!keepPos)Q.last=(typeof focusG==="number"&&focusG>=0)?focusG:gs[0];
- /* تغيير الصفحة يمسح تمييز الآية دائمًا، للأمام والخلف ومن أي مصدر
-    (سحب/شريط تنقل/فهرس/بحث/أسهم): لا ينتقل التحديد ولا ظلّه من
-    الصفحة السابقة، ولا تُظلَّل أول آية في الجديدة تلقائيًا، حتى لو
-    كانت تلاوة موقوفة مؤقتًا (Q.playing>=0) فلا يعود الظل عند الرجوع.
-    القفز إلى آية محددة (بحث/فهرس/تلاوة جارية تنتقل لآيتها) يحددها
-    مؤقتًا عبر focusG، وتمييز التلاوة الفعلية (playing) يبقى وحده. */
- if(page!==prevPage&&!(typeof focusG==="number"&&focusG>=0)){
-  Q.selected=-1;
+ /* كل عرض صفحة يبدأ نظيفًا دائمًا، للأمام والخلف ومن أي مصدر
+    (سحب/شريط تنقل/فهرس/بحث/أسهم) وحتى إعادة فتح نفس الصفحة عند
+    العودة للمصحف: لا ينتقل التحديد ولا ظلّه، ولا تُظلَّل أول آية
+    تلقائيًا. القفز إلى آية محددة عبر focusG يظللها مؤقتًا بمهلة
+    ثم يزول، وتمييز التلاوة الفعلية (playing) وحده يبقى أثناءها. */
+ if(typeof focusG==="number"&&focusG>=0){
+  Q.selected=focusG;
+  armTempAyahHighlight(focusG);
+ }else{
+  if(!(Q.playing>=0&&Q.selected===Q.playing))Q.selected=-1;
   clearTempAyahHighlights();
  }
- if(typeof focusG==="number"&&focusG>=0)Q.selected=focusG;
  var html="";
  if(layoutOK){html=mushafPageHtml(page)}
  else{
@@ -3492,6 +3524,7 @@ function playG(g){
   Q.isPlaying=false;applyHighlights();updateAudioInfo();
   $("abSub").textContent="تعذّر التشغيل — تحقق من الاتصال";
  });
+ cancelSearchHighlightTimer();
  applyHighlights();updateAudioInfo();updateBookmarkUI();saveQuranPos();
  var el=$("mushafBody").querySelector('[data-g="'+g+'"]');
  if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
@@ -3505,7 +3538,7 @@ function queueEndFor(g){
 function startOrPause(){
  var au=$("qAudio");
  if(Q.isPlaying){au.pause();Q.isPlaying=false;applyHighlights();updateAudioInfo();return}
- if(Q.playing>=0&&Q.selected===Q.playing&&au.src){
+ if(Q.playing>=0&&(Q.selected===Q.playing||Q.selected<0)&&au.src){
   au.playbackRate=Q.speed;Q.isPlaying=true;
   var p=au.play();
   if(p&&p.catch)p.catch(function(){Q.isPlaying=false;updateAudioInfo()});
@@ -3556,6 +3589,7 @@ function stepAyah(dir){
   Q.queueEnd=queueEndFor(target);
   playG(target);
  }else{
+  cancelSearchHighlightTimer();
   Q.selected=target;Q.last=target;
   if(QURAN_PAGE[target]!==Q.page){renderPage(QURAN_PAGE[target],target)}
   else{
@@ -3604,13 +3638,22 @@ window.addEventListener("resize",function(){
 if(document.fonts&&document.fonts.ready)
  document.fonts.ready.then(function(){fitMushafLines()});
 /* تنقّل وبحث */
-var suppressAyahClickUntil=0;
+var suppressAyahClickUntil=0,deselectTapG=-1,deselectTapUntil=0;
 $("mushafBody").addEventListener("click",function(e){
  if(Date.now()<suppressAyahClickUntil)return;
  var el=e.target.closest?e.target.closest(".ayah"):null;
  if(!el)return;
+ var g=+el.getAttribute("data-g");
+ /* ضغطة ثانية على الآية المحددة نفسها (أخفى pointerup الأدوات قبلها)
+    أو Enter ثانٍ عليها: إلغاء التحديد والتظليل فورًا، لا إعادة تحديده */
+ if((g===deselectTapG&&Date.now()<deselectTapUntil)
+    ||(g===Q.selected&&!(Q.playing>=0&&g===Q.playing))){
+  deselectTapG=-1;
+  clearAyahSelection();
+  return;
+ }
  cancelSearchHighlightTimer();
- Q.selected=+el.getAttribute("data-g");
+ Q.selected=g;
  Q.last=Q.selected;
  applyHighlights();updateAudioInfo();updateBookmarkUI();saveQuranPos();
 });
@@ -3647,7 +3690,7 @@ function goToPageInput(){
   return;
  }
  if(!Q.loaded){loadQuran();return}
- openReader(n,pageAyahs[n][0]);
+ openReader(n,-1);
 }
 $("pageJumpBtn").addEventListener("click",goToPageInput);
 $("pageJump").addEventListener("keydown",function(e){if(e.key==="Enter")goToPageInput()});
@@ -3678,10 +3721,17 @@ $("mushafPage").addEventListener("pointerup",function(e){
  var el=e.target.closest?e.target.closest(".ayah"):null;
  if(el){
   var g=+el.getAttribute("data-g");
-  if(Q.tools&&g===Q.selected)hideQuranTools();
+  if(Q.tools&&g===Q.selected){
+   deselectTapG=g;deselectTapUntil=Date.now()+500;
+   hideQuranTools();
+  }
   else showQuranTools();
- }else if(Q.tools)hideQuranTools();
- else showQuranTools();
+ }else{
+  /* ضغطة خارج أي آية: يزول التظليل المؤقت فورًا مع تبديل الأدوات */
+  clearAyahSelection();
+  if(Q.tools)hideQuranTools();
+  else showQuranTools();
+ }
 },{passive:true});
 $("mushafPage").addEventListener("pointercancel",function(){tapStart=null},{passive:true});
 /* ===== تقليب طبيعي يتبع الإصبع (Pointer Events + requestAnimationFrame) =====
@@ -4005,7 +4055,7 @@ function closeAyahMenu(clearHl){
 function closeAyahSheet(){
  $("ayahSheet").classList.remove("open");
  ayahSheetG=-1;sheetToken++;
- if(ayahMenuG<0)clearLpHighlight();
+ if(ayahMenuG<0)clearAyahSelection();
 }
 function closeAyahPopups(){
  $("ayahMenu").classList.remove("open");
@@ -4013,6 +4063,9 @@ function closeAyahPopups(){
  ayahMenuG=-1;ayahSheetG=-1;sheetToken++;
  clearTimeout(lpTimer);lpStart=null;menuTap=null;
  clearLpHighlight();
+ /* إغلاق القائمة/اللوحة (خارجها، Escape، انتقال، مغادرة) ينهي
+    التحديد المؤقت كاملًا فلا يبقى ظل بيج بعد انتهاء التفاعل */
+ clearAyahSelection();
 }
 /* ===== نافذة التنقل بين الصفحات =====
    الضغط على رقم الصفحة يفتحها، والضغط عليه مرة أخرى يغلقها، والضغط
@@ -4440,16 +4493,19 @@ function runQSearch(){
  }
 }
 function clearSearchHighlight(){
- /* انتهاء تظليل البحث ينهي التحديد نفسه، لا لونه فقط، فلا يعيده
-    applyHighlights لاحقًا ظلًا باقيًا. آخر موضع قراءة (Q.last)
-    والعلامة المرجعية يبقيان كما هما. */
+ /* انتهاء التظليل المؤقت (بحث/قفزة) ينهي التحديد نفسه، لا لونه فقط،
+    فلا يعيده applyHighlights لاحقًا ظلًا باقيًا. إن كان المستخدم قد
+    نقل التحديد لآية أخرى فتحديده الجديد لا يُمسّ. آخر موضع قراءة
+    (Q.last) والعلامة المرجعية يبقيان كما هما. */
  var g=searchHlG;
+ searchHlG=-1;clearTimeout(searchHlTimer);searchHlTimer=null;
  if(g<0){clearLpHighlight();return}
- clearTempAyahHighlights();
- if(Q.selected===g){
-  Q.selected=-1;
-  if(Q.loaded){applyHighlights();updateAudioInfo();updateBookmarkUI()}
+ if(Q.selected!==g){
+  if(!((typeof ayahMenuG==="number"&&ayahMenuG>=0)
+      ||(typeof ayahSheetG==="number"&&ayahSheetG>=0)))clearLpHighlight();
+  return;
  }
+ clearAyahSelection();
 }
 function jumpFromSearch(action){
  rememberSearch($("qsInput").value);
@@ -4457,11 +4513,9 @@ function jumpFromSearch(action){
  if(typeof action.g==="number"&&action.g>=0){
   var g=action.g;
   cancelSearchHighlightTimer();
-  Q.selected=g;Q.last=g;searchHlG=g;
+  Q.selected=g;Q.last=g;
   renderPage(QURAN_PAGE[g],g);
   setLpHighlight(g);
-  clearTimeout(searchHlTimer);
-  searchHlTimer=setTimeout(clearSearchHighlight,2600);
   showQToast(locLabel(g)+" · صفحة "+arNum(QURAN_PAGE[g]));
  }else if(action.page){
   renderPage(action.page,-1);
@@ -4541,6 +4595,7 @@ syncQuranPrefsUI();
 /* استماع لآية واحدة فقط، مهما كان وضع التشغيل؛ وإن كان القارئ المختار
    للسورة الكاملة تُتلى الآية بصوت أول قارئ آيةً آية دون تغيير اختيار المستخدم */
 function playSingleAyah(g){
+ cancelSearchHighlightTimer();
  var ri=Q.reciter;
  Q.singleName=null;
  if(RECITERS[ri].surah){ri=0;Q.singleName=RECITERS[0].name}
@@ -4614,8 +4669,9 @@ Array.prototype.forEach.call($("ayahMenu").querySelectorAll("[data-act]"),functi
   else if(act==="bookmark"){
    toggleBookmark();
    showQToast(Q.bookmark===g?"أُضيفت العلامة المرجعية":"أُزيلت العلامة المرجعية");
+   clearAyahSelection();
   }
-  else if(act==="share")shareAyah(g);
+  else if(act==="share"){shareAyah(g);clearAyahSelection();}
  });
 });
 $("asClose").addEventListener("click",closeAyahSheet);
@@ -4630,7 +4686,7 @@ document.addEventListener("pointerdown",function(e){
  suppressAyahClickUntil=Date.now()+650;
 },{passive:true});
 window.addEventListener("resize",function(){
- if(ayahMenuG>=0)closeAyahMenu(true);
+ if(ayahMenuG>=0){closeAyahMenu(true);clearAyahSelection();}
 });
 /* كشف الضغط المطوّل: ٥٢٠ms دون حركة تزيد عن ١٢px */
 function cancelLongPress(){clearTimeout(lpTimer);lpTimer=null;lpStart=null}
