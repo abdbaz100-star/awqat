@@ -936,8 +936,12 @@ body.quran-reader #audioBar .ab-sub{font-size:11.5px}
    الأسطر في المطبوع بالكشيدة والضغط، دون تغيير موضع أي كلمة. */
 body.quran-reader .mushaf{display:flex;flex-direction:column;overflow:hidden}
 body.quran-reader #mushafBody{flex:1}
-#mushafBody.layout15{--mfont:22px;display:flex;flex-direction:column;justify-content:space-evenly}
-.mline{display:flex;align-items:center;justify-content:flex-start;min-height:calc(var(--mfont)*1.95)}
+/* التوزيع العمودي على الصنف لا على #mushafBody وحده، حتى ترثه ورقتا
+   التقليب المنسوختان فلا تتكدس أسطرهما أعلى ويفرغ أسفل الورقة */
+#mushafBody.layout15,.flip-body.layout15{--mfont:22px;display:flex;flex-direction:column;justify-content:space-evenly}
+/* كل سطر ينمو بالتساوي ليملأ ارتفاع منطقة الأسطر كله، فلا يبقى فراغ
+   سفلي مهما كان حجم الخط أو ارتفاع الشاشة، والنص متمركز في خانته */
+.mline{flex:1 1 auto;display:flex;align-items:center;justify-content:flex-start;min-height:calc(var(--mfont)*1.95)}
 .mline.centered{justify-content:center}
 .mline-in{flex:0 0 auto;white-space:nowrap;font-size:var(--mfont);line-height:1.85;transform-origin:100% 50%}
 .mline.centered .mline-in{transform-origin:50% 50%}
@@ -983,6 +987,28 @@ body.quran-reader .mushaf-top{padding-inline-start:56px}
   stroke-linecap:round;stroke-linejoin:round}
 .quran-back:active{transform:scale(.93);background:#ecd9ae}
 .quran-back:focus-visible{outline:2.5px solid #8a6a33;outline-offset:2px}
+
+/* ===== تقليب طبيعي يتبع الإصبع =====
+   أثناء السحب تُعرض صفحتان داخل الإطار نفسه: الصفحة الهدف ثابتة تحت،
+   والصفحة الحالية ورقة فوقها تتحرك مع الإصبع مباشرة (١:١) بظلّ ورقة
+   خفيف وتدوير بسيط، فتتكشف الهدف تدريجيًا. التمرير العمودي يبقى
+   للمتصفح (pan-y) فلا يتعارض مع تقليب أفقي ولا مع الضغط المطوّل. */
+body.quran-reader .mushaf{touch-action:pan-y;perspective:1400px;overscroll-behavior-x:none}
+body.quran-reader .mushaf .corner{z-index:7}
+.flip-sheet{position:absolute;inset:2px;z-index:3;display:flex;flex-direction:column;
+  padding:44px 18px 6px;border-radius:8px;pointer-events:none;
+  background:
+   radial-gradient(560px 300px at 50% -6%,#fffdf3 0%,rgba(255,253,243,0) 62%),
+   linear-gradient(180deg,#fdf9ec 0%,#fbf4df 55%,#f8eed3 100%);
+  box-shadow:inset 0 0 0 5px #fdf9ec,inset 0 0 0 6.5px #d9c08a,inset 0 0 34px rgba(185,151,90,.16)}
+.flip-over{z-index:4;will-change:transform;backface-visibility:hidden}
+.flip-under{will-change:transform,filter}
+.flip-body{flex:1;min-height:0}
+.flip-shade{position:absolute;inset:0;border-radius:8px;opacity:0;pointer-events:none}
+@media(max-width:640px){
+  .flip-sheet{padding:44px 12px 6px;border-radius:0}
+  .flip-shade{border-radius:0}
+}
 
 /* ===== قائمة الضغط المطوّل على الآية =====
    قائمة صغيرة عائمة عند موضع الضغط، ولوحة سفلية للتفسير/الترجمة،
@@ -2923,8 +2949,8 @@ function mushafPageHtml(page){
 /* ضبط كل سطر على عرض الصفحة دون التفاف ودون تغيير موضع أي كلمة:
    حجم خط أساسي من عرض الصفحة، ثم شدّ/ضغط أفقي طفيف لكل سطر ليملأ
    العرض كما في المطبوع. الأسطر المتمركزة تبقى متمركزة ولا تُشدّ. */
-function fitMushafLines(){
- var body=$("mushafBody");
+function fitMushafLines(bodyEl){
+ var body=bodyEl||$("mushafBody");
  if(!body||!layoutOK)return;
  var w=body.clientWidth;
  if(w<50)return;
@@ -2932,9 +2958,13 @@ function fitMushafLines(){
  /* الأساس من العرض، ومحدود بارتفاع منطقة الأسطر الفعلي المتاح
     (بعد الهوامش الآمنة والمشغل الصغير) حتى تسع الصفحة كلها الشاشة */
  var viewH=$("view-quran").clientHeight;
- /* ٩٠px فقط لما حول الأسطر: حشوة الحاوية ٨ + الإطار ٢٢ + رقم الصفحة ٥٤ + هامش أمان ٦ */
- var availH=viewH>200?viewH-90:0;
- var byHeight=(availH>200?availH:window.innerHeight-130)/(15*1.95);
+ /* ما حول الأسطر فعليًا ١٢٠px: حشوة الحاوية ٨ + حدّا الإطار ٤ +
+    حشوة علوية ٤٦ لزر الرجوع + حشوة سفلية ٨ + رقم الصفحة ٥٤.
+    خصم أقل من ذلك كان يضخّم الخط على الشاشات القصيرة فتفيض الأسطر،
+    وعدد الأسطر من الصفحة نفسها (٨ في الصفحتين الأوليين، ١٥ في الباقي) */
+ var availH=viewH>200?viewH-120:0;
+ var lineCount=body.querySelectorAll(".mline").length||15;
+ var byHeight=(availH>200?availH:window.innerHeight-160)/(lineCount*1.95);
  var base=Math.max(16,Math.min(31,Math.min(w/16.2,byHeight)*factor));
  body.style.setProperty("--mfont",base+"px");
  Array.prototype.forEach.call(body.querySelectorAll(".mline-in"),function(el){
@@ -3137,6 +3167,7 @@ function openReaderDirect(){
  openReader(1,-1);
 }
 function closeReader(){
+ teardownFlip();
  closeAyahPopups();
  closePageSheet(false);closeQMenu(false);closeQSearch(false);
  saveQuranPos();
@@ -3245,6 +3276,8 @@ $("view-quran").addEventListener("scroll",function(){
  },{passive:true});
 });
 function renderPage(page,focusG,keepPos){
+ /* أي انتقال خارجي (تلاوة/بحث/فهرس) أثناء سحب الإصبع ينهي التقليب أولًا */
+ if(flip&&!flip.committing)teardownFlip();
  closeAyahPopups();
  page=Math.max(1,Math.min(604,page));
  var prevPage=Q.page;
@@ -3285,7 +3318,7 @@ function renderPage(page,focusG,keepPos){
  fitMushafLines();
  /* تقليب سلس ٢٢٠ms: انزلاق خفيف باتجاه القراءة وتلاشٍ جزئي فقط،
     فلا وميض ولا قفزة. يُلغى عند تفضيل تقليل الحركة. */
- if(page!==prevPage&&!keepPos&&readerOpen()
+ if(page!==prevPage&&!keepPos&&readerOpen()&&!suppressTurnAnim
     &&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){
   var mb=$("mushafBody");
   if(mb.animate){
@@ -3607,25 +3640,255 @@ $("mushafPage").addEventListener("pointerup",function(e){
  else showQuranTools();
 },{passive:true});
 $("mushafPage").addEventListener("pointercancel",function(){tapStart=null},{passive:true});
-/* السحب من اليسار إلى اليمين: الصفحة التالية — ومن اليمين إلى اليسار: السابقة */
-var touchStart=null;
-$("mushafPage").addEventListener("touchstart",function(e){
- if(e.target.closest&&e.target.closest("#pageNumBtn,#quranBackHome")){touchStart=null;return}
- touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()};
-},{passive:true});
-$("mushafPage").addEventListener("touchend",function(e){
- if(!touchStart)return;
- var dx=e.changedTouches[0].clientX-touchStart.x;
- var dy=e.changedTouches[0].clientY-touchStart.y;
- var dt=Date.now()-touchStart.t;
- touchStart=null;
- if(Math.abs(dx)>14||Math.abs(dy)>14)suppressAyahClickUntil=Date.now()+450;
- if(Math.abs(dx)>=64&&Math.abs(dx)>Math.abs(dy)*1.4&&dt<900){
-  if(dx>0&&Q.page<604)renderPage(Q.page+1,-1);
-  else if(dx<0&&Q.page>1)renderPage(Q.page-1,-1);
+/* ===== تقليب طبيعي يتبع الإصبع (Pointer Events + requestAnimationFrame) =====
+   السحب من اليسار إلى اليمين: الصفحة التالية — ومن اليمين إلى اليسار: السابقة.
+   الصفحة الحالية ورقة تتحرك مع إحداثيات الإصبع الفعلية ١:١: البطيء بطيء،
+   والسريع سريع، والتوقف يوقفها، والرجوع يرجعها، والصفحة الهدف مجهزة تحتها
+   فتتكشف تدريجيًا دون وميض. عند الرفع: تجاوز نقطة الإكمال (٢٦٪ من العرض)
+   أو قذفة سريعة يكمل التقليب بسرعة متناسبة مع سرعة الرفع، وغير ذلك تعود
+   الورقة إلى مكانها بسلاسة. عند أول/آخر صفحة مقاومة مطاطية ثم رجوع.
+   لمس الورقة أثناء حركتها بعد الرفع يمسكها من موضعها الحالي ويكمل التحكم. */
+var flip=null,flipGesture=null,suppressTurnAnim=false;
+function flipReducedMotion(){
+ return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+function makeFlipSheet(page,isOver){
+ var sheet=document.createElement("div");
+ sheet.className="flip-sheet "+(isOver?"flip-over":"flip-under");
+ sheet.setAttribute("aria-hidden","true");
+ var body;
+ if(isOver){
+  body=$("mushafBody").cloneNode(true);
+ }else{
+  body=document.createElement("div");
+  body.className=$("mushafBody").className;
+  body.style.cssText=$("mushafBody").style.cssText;
+  body.innerHTML=mushafPageHtml(page);
+ }
+ body.removeAttribute("id");
+ body.classList.add("flip-body");
+ Array.prototype.forEach.call(body.querySelectorAll("[id]"),function(el){
+  el.removeAttribute("id")});
+ Array.prototype.forEach.call(body.querySelectorAll(".ayah"),function(el){
+  el.removeAttribute("tabindex");el.removeAttribute("role")});
+ sheet.appendChild(body);
+ var foot=document.querySelector("#mushafPage .mushaf-foot").cloneNode(true);
+ foot.style.visibility="";
+ Array.prototype.forEach.call(foot.querySelectorAll("[id]"),function(el){
+  el.removeAttribute("id")});
+ var num=foot.querySelector(".pagenum span");
+ if(num)num.textContent=arNum(page);
+ var btn=foot.querySelector(".pagenum");
+ if(btn){btn.removeAttribute("aria-label");btn.tabIndex=-1}
+ sheet.appendChild(foot);
+ if(isOver){
+  var shade=document.createElement("div");
+  shade.className="flip-shade";
+  sheet.appendChild(shade);
+  sheet._shade=shade;
+ }
+ sheet._body=body;
+ return sheet;
+}
+function setFlipTarget(dir){
+ flip.dir=dir;
+ flip.target=Q.page+(dir>0?1:-1);
+ if(flip.under){flip.under.remove();flip.under=null}
+ if(flip.target>=1&&flip.target<=604){
+  flip.under=makeFlipSheet(flip.target,false);
+  $("mushafPage").insertBefore(flip.under,flip.over);
+  fitMushafLines(flip.under._body);
+ }
+}
+function startFlip(dx){
+ flip={dir:dx>0?1:-1,dx:dx,width:$("mushafPage").clientWidth||window.innerWidth,
+  target:0,over:null,under:null,raf:0,animating:false,completing:false,committing:false};
+ flip.over=makeFlipSheet(Q.page,true);
+ $("mushafPage").appendChild(flip.over);
+ setFlipTarget(flip.dir);
+ /* الأصل يختفي بصريًا فقط (يبقى في التخطيط) فلا يتغير أي قياس */
+ $("mushafBody").style.visibility="hidden";
+ document.querySelector("#mushafPage .mushaf-foot").style.visibility="hidden";
+ cancelLongPress();
+ closeAyahPopups();
+ suppressTapUntil=Date.now()+600;
+ suppressAyahClickUntil=Date.now()+600;
+ applyFlip();
+}
+function applyFlip(){
+ if(!flip||!flip.over)return;
+ var w=flip.width,hasTarget=flip.target>=1&&flip.target<=604;
+ /* بلا صفحة هدف (أول/آخر المصحف) مقاومة مطاطية بدل الانزلاق الكامل */
+ var eff=hasTarget?flip.dx:flip.dx*0.32;
+ var p=Math.min(1,Math.abs(eff)/w);
+ var dir=eff>=0?1:-1;
+ flip.over.style.transform="translate3d("+eff.toFixed(1)+"px,0,0)"
+  +" rotateY("+((eff/w)*-7).toFixed(2)+"deg)"
+  +" rotateZ("+((eff/w)*0.5).toFixed(2)+"deg)";
+ flip.over.style.boxShadow=(-dir*(6+26*p)).toFixed(1)+"px 0 "+(14+30*p).toFixed(1)
+  +"px rgba(84,62,28,"+(0.10+0.20*p).toFixed(3)+")"
+  +",inset 0 0 0 5px #fdf9ec,inset 0 0 0 6.5px #d9c08a"
+  +",inset 0 0 34px rgba(185,151,90,.16)";
+ if(flip.over._shade){
+  flip.over._shade.style.opacity=p.toFixed(3);
+  flip.over._shade.style.background="linear-gradient("
+   +(dir>0?"to right":"to left")
+   +",rgba(95,74,38,.20),rgba(95,74,38,0) 16%)";
+ }
+ if(flip.under){
+  flip.under.style.transform="scale("+(0.985+0.015*p).toFixed(4)+")";
+  flip.under.style.filter="brightness("+(0.94+0.06*p).toFixed(3)+")";
+ }
+}
+function teardownFlip(){
+ if(flip&&flip.raf)cancelAnimationFrame(flip.raf);
+ if(flip){
+  if(flip.over)flip.over.remove();
+  if(flip.under)flip.under.remove();
+ }
+ flip=null;flipGesture=null;
+ var mb=$("mushafBody");
+ if(mb)mb.style.visibility="";
+ var foot=document.querySelector("#mushafPage .mushaf-foot");
+ if(foot)foot.style.visibility="";
+}
+function finishFlip(complete){
+ if(!flip)return;
+ var target=flip.target;
+ if(complete&&target>=1&&target<=604){
+  /* المحتوى الجديد مطابق للورقة السفلية الظاهرة أصلًا، ودون حركة
+     انتقال إضافية، فلا وميض ولا قفزة عند التثبيت */
+  flip.committing=true;
+  suppressTurnAnim=true;
+  renderPage(target,-1);
+  suppressTurnAnim=false;
   if(Q.tools)armQuranToolsTimer();
  }
+ teardownFlip();
+}
+function settleFlip(complete,vx){
+ if(!flip)return;
+ var from=flip.dx,to=complete?flip.dir*(flip.width+24):0;
+ var dist=Math.abs(to-from);
+ /* مدة الإكمال/الرجوع من المسافة المتبقية وسرعة الرفع الفعلية */
+ var speed=Math.max(Math.abs(vx||0),complete?0.85:0.65);
+ var dur=flipReducedMotion()?60:Math.max(90,Math.min(340,dist/speed));
+ flip.animating=true;
+ flip.completing=complete;
+ var t0=performance.now();
+ function frame(now){
+  if(!flip||!flip.animating)return;
+  var k=Math.min(1,(now-t0)/dur);
+  var e=1-Math.pow(1-k,3);
+  flip.dx=from+(to-from)*e;
+  applyFlip();
+  if(k<1){flip.raf=requestAnimationFrame(frame);return}
+  flip.raf=0;flip.animating=false;
+  finishFlip(complete);
+ }
+ flip.raf=requestAnimationFrame(frame);
+}
+function flipVelocity(g){
+ var s=g.samples;
+ if(!s||s.length<2)return 0;
+ var last=s[s.length-1],first=s[0],i;
+ for(i=s.length-1;i>=0;i--){
+  if(last.t-s[i].t<=100)first=s[i];else break;
+ }
+ var dt=last.t-first.t;
+ return dt<16?0:(last.x-first.x)/dt;
+}
+$("mushafPage").addEventListener("pointerdown",function(e){
+ if(e.button!==undefined&&e.button>0)return;
+ if(!readerOpen()||pageSheetOpen||qMenuOpen||qSearchOpen)return;
+ if(e.target.closest&&e.target.closest("#pageNumBtn,#quranBackHome")){
+  /* ضغط زر أثناء حركة الإكمال/الرجوع يثبّتها فورًا قبل فتح الزر */
+  if(flip&&flip.animating){
+   cancelAnimationFrame(flip.raf);
+   flip.animating=false;
+   finishFlip(flip.completing);
+  }
+  return;
+ }
+ if(flip&&flip.animating){
+  /* إمساك الورقة أثناء حركتها: التحكم يكمل من موضعها الحالي */
+  cancelAnimationFrame(flip.raf);
+  flip.raf=0;flip.animating=false;
+  flipGesture={id:e.pointerId,startX:e.clientX,startY:e.clientY,
+   baseDx:flip.dx,locked:true,dead:false,t:Date.now(),
+   samples:[{x:e.clientX,t:performance.now()}]};
+  try{$("mushafPage").setPointerCapture(e.pointerId)}catch(err){}
+  suppressTapUntil=Date.now()+600;
+  suppressAyahClickUntil=Date.now()+600;
+  return;
+ }
+ if(flip||flipGesture)return;
+ flipGesture={id:e.pointerId,startX:e.clientX,startY:e.clientY,
+  baseDx:0,locked:false,dead:false,t:Date.now(),
+  samples:[{x:e.clientX,t:performance.now()}]};
 },{passive:true});
+$("mushafPage").addEventListener("pointermove",function(e){
+ var g=flipGesture;
+ if(!g||e.pointerId!==g.id||g.dead)return;
+ var now=performance.now();
+ g.samples.push({x:e.clientX,t:now});
+ while(g.samples.length>2&&now-g.samples[0].t>120)g.samples.shift();
+ var dx=g.baseDx+(e.clientX-g.startX),dy=e.clientY-g.startY;
+ if(!g.locked){
+  /* حركة عمودية أولًا = تمرير، لا تقليب */
+  if(Math.abs(dy)>14&&Math.abs(dy)>=Math.abs(dx)-g.baseDx){g.dead=true;return}
+  if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.15)return;
+  if(!layoutOK)return;
+  g.locked=true;
+  startFlip(dx);
+  try{$("mushafPage").setPointerCapture(e.pointerId)}catch(err){}
+ }
+ if(flip){
+  e.preventDefault();
+  var dir=dx>0?1:-1;
+  if(dir!==flip.dir&&Math.abs(dx)>6)setFlipTarget(dir);
+  flip.dx=dx;
+  if(!flip.raf)flip.raf=requestAnimationFrame(function(){
+   if(flip){flip.raf=0;applyFlip()}
+  });
+ }
+},{passive:false});
+function endFlipGesture(e,cancelled){
+ var g=flipGesture;
+ if(!g||e.pointerId!==g.id)return;
+ flipGesture=null;
+ var dx=cancelled?(flip?flip.dx:g.baseDx):g.baseDx+(e.clientX-g.startX);
+ var dy=e.clientY-g.startY;
+ if(!g.locked){
+  /* دون تخطيط الأسطر القياسي: السحبة القديمة بعتبة ثابتة */
+  if(!cancelled&&!layoutOK&&Math.abs(dx)>=64
+     &&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-g.t<900){
+   if(dx>0&&Q.page<604)renderPage(Q.page+1,-1);
+   else if(dx<0&&Q.page>1)renderPage(Q.page-1,-1);
+   if(Q.tools)armQuranToolsTimer();
+  }
+  return;
+ }
+ if(!flip)return;
+ flip.dx=dx;
+ var vx=cancelled?0:flipVelocity(g);
+ var dir=dx>0?1:-1;
+ if(Math.abs(dx)>6&&dir!==flip.dir)setFlipTarget(dir);
+ var hasTarget=flip.target>=1&&flip.target<=604;
+ var past=Math.abs(dx)>flip.width*0.26;
+ var flick=Math.abs(dx)>42&&vx*dir>0.45;
+ var reverse=vx*dir<-0.55;
+ suppressTapUntil=Date.now()+550;
+ suppressAyahClickUntil=Date.now()+550;
+ settleFlip(!cancelled&&hasTarget&&(past||flick)&&!reverse,vx);
+}
+$("mushafPage").addEventListener("pointerup",function(e){
+ endFlipGesture(e,false)},{passive:true});
+$("mushafPage").addEventListener("pointercancel",function(e){
+ endFlipGesture(e,true)},{passive:true});
+window.addEventListener("resize",function(){
+ if(flip&&!flipGesture)teardownFlip();
+});
 /* ===== الضغط المطوّل على آية: قائمة صغيرة =====
    التفسير الميسّر والترجمة (Saheeh International) يُجلبان عند الطلب فقط
    من AlQuran Cloud، والاستماع والعلامة والمشاركة من وظائف التطبيق نفسها.
