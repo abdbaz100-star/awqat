@@ -711,11 +711,11 @@ body.quran-reader .datebar{display:none}
 .mushaf-text.centered{text-align:center}
 .mushaf-text.centered .ayah{display:block;padding:3px 0}
 .mushaf-foot{margin-top:14px;text-align:center}
-.mushaf-foot .pagenum{display:inline-grid;place-items:center;min-width:46px;height:46px;padding:0 8px;
+.mushaf-foot .pagenum{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 6px;
   transform:rotate(45deg);border:1.5px solid #b9975a;border-radius:10px;background:#fbf3df}
 /* رقم الصفحة أصغر داخل معيّنه نفسه: حجم الرقم فقط، دون تصغير
    إطار الصفحة أو المعيّن، ويبقى في المنتصف واضحًا */
-.mushaf-foot .pagenum span{transform:rotate(-45deg);font-size:12.5px;font-weight:800;color:#6f5527;font-variant-numeric:tabular-nums;line-height:1}
+.mushaf-foot .pagenum span{transform:rotate(-45deg);font-size:11.5px;font-weight:800;color:#6f5527;font-variant-numeric:tabular-nums;line-height:1}
 .page-nav{display:flex;align-items:center;gap:8px;margin:14px 0 6px}
 .page-nav button{flex:1;min-height:50px;border-radius:16px;background:#fffdf7;border:1px solid var(--line);
   box-shadow:var(--shadow-sm);font-size:15.5px;font-weight:800;color:#43331a;padding:10px 6px}
@@ -980,19 +980,21 @@ body.quran-reader.quran-mini .mushaf{
   min-height:calc(100dvh - env(safe-area-inset-top,0px)
     - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 94px)}
 body.quran-reader #mushafBody{flex:1;min-height:0}
-.mushaf-foot{margin-top:8px}
+.mushaf-foot{margin-top:2px}
+/* دون تخطيط الأسطر الخمسة عشر يُوسَّط النص عموديًا فلا يتكدس أعلى ويفرغ أسفله */
+body.quran-reader #mushafBody:not(.layout15){display:flex;flex-direction:column;justify-content:center}
 
 /* ===== زر الرجوع إلى أوقات الصلاة =====
    دائرة بيج صغيرة ثابتة أعلى يمين المصحف، ظاهرة دائمًا أثناء القراءة.
    حشوة علوية محجوزة لها داخل الإطار فلا تغطي أي آية، وشريط الأدوات
    العلوي يترك لها مكانها عند ظهوره فلا يغطيها زر القائمة ☰. */
-body.quran-reader .mushaf{padding-top:46px}
-body.quran-reader .mushaf-top{padding-inline-start:56px}
-.quran-back{position:absolute;top:6px;right:8px;z-index:65;width:36px;height:36px;
+body.quran-reader .mushaf{padding-top:40px}
+body.quran-reader .mushaf-top{padding-inline-start:50px}
+.quran-back{position:absolute;top:5px;right:8px;z-index:65;width:32px;height:32px;
   border-radius:50%;display:grid;place-items:center;background:#f3e7cd;
   border:1px solid #d9c08a;box-shadow:0 3px 10px rgba(95,74,38,.16);
   touch-action:manipulation;-webkit-touch-callout:none}
-.quran-back svg{width:19px;height:19px;stroke:#6f5527;fill:none;stroke-width:2.1;
+.quran-back svg{width:17px;height:17px;stroke:#6f5527;fill:none;stroke-width:2.1;
   stroke-linecap:round;stroke-linejoin:round}
 .quran-back:active{transform:scale(.93);background:#ecd9ae}
 .quran-back:focus-visible{outline:2.5px solid #8a6a33;outline-offset:2px}
@@ -1005,7 +1007,7 @@ body.quran-reader .mushaf-top{padding-inline-start:56px}
 body.quran-reader .mushaf{touch-action:pan-y;perspective:1400px;overscroll-behavior-x:none}
 body.quran-reader .mushaf .corner{z-index:7}
 .flip-sheet{position:absolute;inset:2px;z-index:3;display:flex;flex-direction:column;
-  padding:44px 18px 6px;border-radius:8px;pointer-events:none;
+  padding:38px 18px 6px;border-radius:8px;pointer-events:none;
   background:
    radial-gradient(560px 300px at 50% -6%,#fffdf3 0%,rgba(255,253,243,0) 62%),
    linear-gradient(180deg,#fdf9ec 0%,#fbf4df 55%,#f8eed3 100%);
@@ -1015,7 +1017,7 @@ body.quran-reader .mushaf .corner{z-index:7}
 .flip-body{flex:1;min-height:0}
 .flip-shade{position:absolute;inset:0;border-radius:8px;opacity:0;pointer-events:none}
 @media(max-width:640px){
-  .flip-sheet{padding:44px 12px 6px;border-radius:0}
+  .flip-sheet{padding:38px 12px 6px;border-radius:0}
   .flip-shade{border-radius:0}
 }
 
@@ -3011,11 +3013,11 @@ function fitMushafLines(bodyEl){
  /* الأساس من العرض، ومحدود بارتفاع منطقة الأسطر الفعلي المتاح
     (بعد الهوامش الآمنة والمشغل الصغير) حتى تسع الصفحة كلها الشاشة */
  var viewH=$("view-quran").clientHeight;
- /* ما حول الأسطر فعليًا ١٢٠px: حشوة الحاوية ٨ + حدّا الإطار ٤ +
-    حشوة علوية ٤٦ لزر الرجوع + حشوة سفلية ٨ + رقم الصفحة ٥٤.
+ /* ما حول الأسطر فعليًا ٩٦px: حشوة الحاوية ٨ + حدّا الإطار ٤ +
+    حشوة علوية ٤٠ لزر الرجوع + حشوة سفلية ٨ + رقم الصفحة ٣٦.
     خصم أقل من ذلك كان يضخّم الخط على الشاشات القصيرة فتفيض الأسطر،
     وعدد الأسطر من الصفحة نفسها (٨ في الصفحتين الأوليين، ١٥ في الباقي) */
- var availH=viewH>200?viewH-120:0;
+ var availH=viewH>200?viewH-96:0;
  var lineCount=body.querySelectorAll(".mline").length||15;
  var byHeight=(availH>200?availH:window.innerHeight-160)/(lineCount*1.95);
  var base=Math.max(16,Math.min(31,Math.min(w/16.2,byHeight)*factor));
