@@ -797,6 +797,14 @@ body.quran-reader .datebar{display:none}
   .next-name{font-size:36px}
   .count{font-size:29px}
 }
+
+/* شاشة القبلة: إخفاء شريط التاريخ/الوقت والدرجة والنص أسفل البوصلة */
+body.qibla-view .datebar{display:none}
+#qiblaDeg,#qiblaNote,#compassState{display:none}
+#view-qibla .dial{width:min(480px,82vw,62dvh)}
+@media(max-width:640px){
+  #view-qibla .dial{width:min(97vw,66dvh)}
+}
 </style>
 </head>
 <body>
@@ -1787,6 +1795,7 @@ $("bannerClose").addEventListener("click",function(){
 
 /* ===== التنقل بين الأقسام ===== */
 function showView(name){
+ document.body.classList.toggle("qibla-view",name==="qibla");
  var navName=(name==="cal"||name==="settings")?"more":name;
  Array.prototype.forEach.call(document.querySelectorAll("nav.tabs button"),function(x){
   x.classList.toggle("on",x.getAttribute("data-view")===navName)});
