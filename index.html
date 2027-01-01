@@ -829,6 +829,18 @@ body.qibla-view .datebar{display:none}
 @media(prefers-reduced-motion:reduce){
   #view-qibla .dial .align-ring{transition:none}
 }
+
+/* «قبلة» فوق على الآخر: العنوان في أعلى الشاشة تمامًا */
+body.qibla-view .wrap{padding-top:env(safe-area-inset-top,0px)}
+#view-qibla .card{margin-top:0!important;min-height:100%}
+#view-qibla .qibla-wrap{justify-content:flex-start;padding:8px 14px 20px}
+#view-qibla .card h2{margin:0 0 10px;line-height:1.2}
+#view-qibla .dial{margin-top:auto;margin-bottom:auto}
+#view-qibla .bigbtn{margin-top:20px}
+@media(max-width:640px) and (max-height:720px){
+  #view-qibla .qibla-wrap{padding:6px 12px 16px}
+  #view-qibla .card h2{margin-bottom:6px}
+}
 </style>
 </head>
 <body>
