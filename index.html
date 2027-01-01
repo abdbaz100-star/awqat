@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="preload" href="assets/uthmanic-hafs.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/uthmanic-hafs-v2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/scheherazade-new.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 :root{
@@ -594,22 +594,26 @@ select#city{font-size:20px;min-height:26px}
 }
 
 /* ===== القرآن الكريم QURAN V1: مصحف بالخط العثماني ===== */
-/* خط KFGQPC العثماني لا يرسم بعض علامات الضبط (أهمها ۟ U+06DF الصفر
-   المستدير فوق الألف الصامتة، وۣ U+06E3، و۫ U+06EB) بل يضع مكانها
-   دائرة سوداء كبيرة. لذلك تُستثنى الرموز غير المدعومة من نطاقه هنا،
-   فتأخذها المتصفحات من خط Scheherazade New المدمج محليًا (المصمم
-   لعلامات المصحف) دون أي تغيير في نص القرآن نفسه. */
+/* خط KFGQPC العثماني الأصلي لا يرسم ثلاث علامات ضبط (۟ U+06DF الصفر
+   المستدير فوق الألف الصامتة في كَفَرُوا۟ وءَامَنُوا۟، وۣ U+06E3، و۫
+   U+06EB) بل يضع مكانها قرصًا أسود كبيرًا. الاعتماد على unicode-range
+   لأخذها من خط آخر لم يعمل في Safari (بقي القرص الأسود ظاهرًا)، لذلك
+   زُرعت العلامات الثلاث داخل ملف الخط نفسه uthmanic-hafs-v2.woff2:
+   ۟ من حلقة السكون العثمانية نفسها فوق الحرف الصامت بعرض صفر، وۣ/۫
+   من خط Scheherazade New (OFL) بمقياس الخط العثماني. بقية الرموز غير
+   المدعومة في الخط العثماني تأخذها المتصفحات من Scheherazade New
+   المدمج محليًا. نص القرآن نفسه لم يتغيّر. */
 @font-face{
   font-family:"UthmanicHafs";
-  src:url("assets/uthmanic-hafs.woff2") format("woff2");
+  src:url("assets/uthmanic-hafs-v2.woff2") format("woff2");
   font-weight:400;font-style:normal;font-display:swap;
-  unicode-range:U+0000-0600,U+0621-063A,U+0640-0657,U+065E,U+0660-0669,U+066E,U+0670-0671,U+06D6-06DE,U+06E0-06E2,U+06E4-06EA,U+06EC-06ED,U+0700-10FFFF;
+  unicode-range:U+0000-0600,U+0621-063A,U+0640-0657,U+065E,U+0660-0669,U+066E,U+0670-0671,U+06D6-06ED,U+0700-10FFFF;
 }
 @font-face{
   font-family:"Scheherazade New";
   src:url("assets/scheherazade-new.woff2") format("woff2");
   font-weight:400;font-style:normal;font-display:swap;
-  unicode-range:U+0601-0620,U+063B-063F,U+0658-065D,U+065F,U+066A-066D,U+066F,U+0672-06D5,U+06DF,U+06E3,U+06EB,U+06EE-06FF;
+  unicode-range:U+0601-0620,U+063B-063F,U+0658-065D,U+065F,U+066A-066D,U+066F,U+0672-06D5,U+06EE-06FF;
 }
 .set-row select#city{font-size:17px;min-height:44px;padding:8px 30px 8px 12px;
   background-color:#faf5ea;border:1px solid var(--line);border-radius:12px;background-position:left 10px center}
@@ -2163,8 +2167,8 @@ function initQuran(){
  renderSurahList($("qSearch").value||"");renderJuzGrid();renderContinue();
  if($("ayahSearch").value)searchAyahs($("ayahSearch").value);
  if(document.fonts&&document.fonts.load){
-  document.fonts.load('26px "UthmanicHafs"','\u0671\u0644\u0652\u062d\u064e\u0645\u0652\u062f\u064f');
-  document.fonts.load('26px "Scheherazade New"','\u06DF\u06E3\u06EB');
+  document.fonts.load('26px "UthmanicHafs"','\u0671\u0644\u0652\u062d\u064e\u0645\u0652\u062f\u064f\u06DF\u06E3\u06EB');
+  document.fonts.load('26px "Scheherazade New"','\u060C');
  }
  if(Q.pendingDirect&&$("view-quran").classList.contains("active")){
   Q.pendingDirect=false;openReaderDirect();
