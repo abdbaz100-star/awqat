@@ -854,6 +854,70 @@ body.qibla-view .wrap{padding-top:env(safe-area-inset-top,0px)}
   #view-qibla .qibla-wrap{padding:6px 12px 16px}
   #view-qibla .card h2{margin-bottom:6px}
 }
+
+/* ===== QURAN-UX-01: وضع قراءة كامل الشاشة =====
+   الأدوات طبقات عائمة فوق الصفحة: إظهارها وإخفاؤها لا يغيّر موضع النص أبدًا. */
+body.quran-reader .wrap{padding-top:env(safe-area-inset-top,0px);padding-inline:0;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+body.quran-reader #view-quran{padding-top:0}
+#readerBox{padding-bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.quran-reader .mushaf{min-height:calc(100dvh - env(safe-area-inset-top,0px)
+  - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 8px)}
+/* مخفية افتراضيًا أثناء القراءة */
+body.quran-reader nav.tabs,body.quran-reader .mushaf-top,
+body.quran-reader .page-nav,body.quran-reader .reader-hint{
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .32s ease,transform .32s ease,visibility 0s linear .32s}
+nav.tabs{transition:opacity .32s ease,transform .32s ease,visibility 0s}
+body.quran-reader nav.tabs{transform:translateY(110%)}
+body.quran-reader .mushaf-top{position:fixed;top:0;inset-inline:0;margin:0 auto;max-width:560px;z-index:60;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 12px 20px;transform:translateY(-110%)}
+body.quran-reader .page-nav{position:fixed;z-index:59;inset-inline:12px;max-width:532px;margin:0 auto;
+  bottom:calc(var(--tabbar-h) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 18px);
+  background:rgba(255,253,247,.97);border:1px solid var(--line);border-radius:20px;padding:6px;
+  box-shadow:0 14px 34px rgba(95,74,38,.18);transform:translateY(16px)}
+body.quran-reader .page-nav button{box-shadow:none;background:#f8f1de;min-height:46px}
+body.quran-reader .reader-hint{position:fixed;z-index:58;inset-inline:12px;max-width:532px;margin:0 auto;
+  bottom:calc(var(--tabbar-h) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 86px);
+  padding:0;transform:translateY(10px);text-shadow:0 1px 0 #fdf9ec,0 0 10px #fdf9ec}
+body.quran-reader .qsettings{position:fixed;z-index:61;inset-inline:12px;max-width:532px;margin:0 auto;
+  top:calc(66px + env(safe-area-inset-top,0px));max-height:calc(100dvh - 150px);overflow-y:auto}
+/* ظاهرة عند اللمس، وتختفي بعد ٣ ثوانٍ */
+body.quran-reader.quran-tools nav.tabs,body.quran-reader.quran-tools .mushaf-top,
+body.quran-reader.quran-tools .page-nav,body.quran-reader.quran-tools .reader-hint{
+  opacity:1;visibility:visible;pointer-events:auto;transform:none;
+  transition:opacity .32s ease,transform .32s ease}
+/* المشغل: مخفي عند عدم الاستخدام، صغير أثناء التلاوة، ولا يغطي الآيات
+   (مساحة سفلية محجوزة دائمًا في #readerBox) */
+#audioBar{display:none;transition:bottom .32s ease}
+#audioBar.show{display:flex;animation:qbarIn .32s ease}
+@keyframes qbarIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* أثناء التلاوة بالمشغل الصغير تُحجز له مساحة فعلية أسفل منطقة القراءة فلا يغطي أي آية */
+body.quran-reader.quran-mini #view-quran{flex:none;
+  height:calc(100dvh - env(safe-area-inset-top,0px)
+    - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 86px)}
+body.quran-reader #audioBar{gap:6px;padding-inline:10px;
+  bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px)}
+body.quran-reader.quran-tools #audioBar{
+  bottom:calc(var(--tabbar-h) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 114px)}
+body.quran-reader #playBtn{width:46px;height:46px;flex-basis:46px}
+body.quran-reader #audioBar .ab-btn{width:36px;height:36px;flex-basis:36px}
+body.quran-reader #audioBar .ab-title{font-size:14.5px}
+body.quran-reader #audioBar .ab-sub{font-size:11.5px}
+#audioBar.mini{padding:8px 10px;border-radius:20px}
+#audioBar.mini #playBtn{width:46px;height:46px;flex-basis:46px}
+#audioBar.mini .ab-btn{width:38px;height:38px;flex-basis:38px}
+#audioBar.mini #abBookmark{display:none}
+#audioBar .ab-btn:disabled{opacity:.35}
+@media(max-width:640px){
+  body.quran-reader #audioBar{inset-inline:8px}
+  body.quran-reader .page-nav,body.quran-reader .reader-hint,
+  body.quran-reader .qsettings{inset-inline:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  body.quran-reader nav.tabs,body.quran-reader .mushaf-top,body.quran-reader .page-nav,
+  body.quran-reader .reader-hint,#audioBar{transition:none;animation:none}
+}
 </style>
 </head>
 <body>
@@ -1076,7 +1140,7 @@ body.qibla-view .wrap{padding-top:env(safe-area-inset-top,0px)}
           <div id="surahList"><div class="qnote">جارٍ تحميل المصحف…</div></div>
         </div>
         <div id="juzPane" style="display:none"><div class="juz-grid" id="juzGrid"></div></div>
-        <p class="qsource">النص بالرسم العثماني من مصدر Tanzil، والخط Uthmanic Hafs من مجمع الملك فهد لطباعة المصحف الشريف. النص والخط مضمّنان داخل التطبيق، فالقراءة تعمل دون اتصال بعد فتح القسم؛ التلاوة الصوتية تحتاج إلى اتصال. آخر موضع والعلامة المرجعية يبقيان لهذه الجلسة.</p>
+        <p class="qsource">النص بالرسم العثماني من مصدر Tanzil، والخط Uthmanic Hafs من مجمع الملك فهد لطباعة المصحف الشريف. النص والخط مضمّنان داخل التطبيق، فالقراءة تعمل دون اتصال بعد فتح القسم؛ التلاوة الصوتية تحتاج إلى اتصال. آخر موضع يُستعاد داخل الجلسة ويُحفظ في رابط الصفحة لاستعادته عند إعادة فتح الرابط نفسه؛ العلامة المرجعية تبقى لهذه الجلسة.</p>
       </section>
     </div>
 
@@ -1145,7 +1209,7 @@ body.qibla-view .wrap{padding-top:env(safe-area-inset-top,0px)}
         <span class="pg" id="pageInfo"></span>
         <button type="button" id="pageNext">الصفحة التالية</button>
       </div>
-      <div class="reader-hint">اضغط أي آية لتحديدها، ثم زر التشغيل للاستماع منها مع متابعة القراءة.</div>
+      <div class="reader-hint">المس الصفحة للأدوات · اسحب لليسار للتالية ولليمين للسابقة</div>
     </div>
   </main>
 
@@ -1208,6 +1272,12 @@ body.qibla-view .wrap{padding-top:env(safe-area-inset-top,0px)}
     <div class="ab-title" id="abTitle">التلاوة</div>
     <div class="ab-sub" id="abSub"></div>
   </div>
+  <button type="button" class="ab-btn" id="abPrev" aria-label="الآية السابقة">
+    <svg viewBox="0 0 24 24"><path d="M17 5v14M9 6.5 16 12l-7 5.5z"/></svg>
+  </button>
+  <button type="button" class="ab-btn" id="abNext" aria-label="الآية التالية">
+    <svg viewBox="0 0 24 24"><path d="M7 5v14M15 6.5 8 12l7 5.5z"/></svg>
+  </button>
   <button type="button" class="ab-btn" id="abBookmark" aria-label="علامة مرجعية">
     <svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.6L7 20z"/></svg>
   </button>
@@ -1856,19 +1926,34 @@ $("bannerClose").addEventListener("click",function(){
 
 /* ===== التنقل بين الأقسام ===== */
 function showView(name){
+ var wasQuran=$("view-quran").classList.contains("active");
  document.body.classList.toggle("qibla-view",name==="qibla");
  var navName=(name==="cal"||name==="settings")?"more":name;
  Array.prototype.forEach.call(document.querySelectorAll("nav.tabs button"),function(x){
   x.classList.toggle("on",x.getAttribute("data-view")===navName)});
  Array.prototype.forEach.call(document.querySelectorAll(".view"),function(v){
   v.classList.toggle("active",v.id==="view-"+name);
-  if(v.id==="view-"+name)v.scrollTop=0;
+  if(v.id==="view-"+name&&!(name==="quran"&&wasQuran))v.scrollTop=0;
  });
- if(name==="quran"){loadQuran();
-  if($("readerBox").style.display!=="none"){
-   document.body.classList.add("quran-reader");$("audioBar").classList.add("show")}}
- else{stopAudio();document.body.classList.remove("quran-reader");
-  $("audioBar").classList.remove("show")}
+ if(name==="quran"){
+  loadQuran();
+  if(wasQuran){
+   /* ضغط «القرآن» وأنت فيه: إن كنت تقرأ أخفِ الأدوات، وإن كنت في الفهرس ابقَ فيه */
+   if($("readerBox").style.display!=="none")hideQuranTools();
+   return;
+  }
+  /* QURAN-UX-01: الدخول إلى القرآن يفتح المصحف مباشرة في وضع القراءة */
+  if(Q.loaded)openReaderDirect();
+  else Q.pendingDirect=true;
+ }else{
+  if(document.body.classList.contains("quran-reader"))Q.savedScroll=$("view-quran").scrollTop;
+  Q.pendingDirect=false;
+  stopAudio();
+  document.body.classList.remove("quran-reader");
+  hideQuranTools();
+  $("audioBar").classList.remove("show");
+  clearQuranHash();
+ }
 }
 Array.prototype.forEach.call(document.querySelectorAll("nav.tabs button"),function(b){
  b.addEventListener("click",function(){showView(b.getAttribute("data-view"))});
@@ -2024,7 +2109,8 @@ var RECITERS=[
  {id:"ar.mustafaismail",br:128,surah:1,name:"مصطفى إسماعيل"}
 ];
 var Q={loaded:false,loading:false,page:1,font:26,selected:-1,playing:-1,
-       bookmark:-1,last:-1,reciter:0,speed:1,mode:"surah",queueEnd:-1,isPlaying:false};
+       bookmark:-1,last:-1,reciter:0,speed:1,mode:"surah",queueEnd:-1,isPlaying:false,
+       tools:false,pendingDirect:false,savedScroll:0,hashTarget:null};
 var surahStart=[],pageAyahs=[],juzStartG=[],normAyahs=[];
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d]})}
 function normAr(s){
@@ -2076,7 +2162,13 @@ function initQuran(){
  Q.loaded=true;Q.loading=false;buildQuranIndex();
  renderSurahList($("qSearch").value||"");renderJuzGrid();renderContinue();
  if($("ayahSearch").value)searchAyahs($("ayahSearch").value);
- if(document.fonts&&document.fonts.load)document.fonts.load('26px "UthmanicHafs"');document.fonts.load('26px "Scheherazade New"','\u06DF\u06E3\u06EB');
+ if(document.fonts&&document.fonts.load){
+  document.fonts.load('26px "UthmanicHafs"','\u0671\u0644\u0652\u062d\u064e\u0645\u0652\u062f\u064f');
+  document.fonts.load('26px "Scheherazade New"','\u06DF\u06E3\u06EB');
+ }
+ if(Q.pendingDirect&&$("view-quran").classList.contains("active")){
+  Q.pendingDirect=false;openReaderDirect();
+ }
 }
 function quranLoadFailed(n){
  Q.loading=false;
@@ -2186,29 +2278,120 @@ function searchAyahs(q){
   });
  });
 }
-function openReader(page,focusG){
+function openReader(page,focusG,keepPos){
  if(!Q.loaded)return;
  $("quranHome").style.display="none";
  $("readerBox").style.display="";
  document.body.classList.add("quran-reader");
- $("audioBar").classList.add("show");
+ document.body.classList.remove("quran-tools");
+ Q.tools=false;clearTimeout(quranToolsTimer);
+ $("qSettings").classList.remove("open");
+ $("readerSettings").classList.remove("on");
  if(typeof focusG==="number"&&focusG>=0)Q.selected=focusG;
- renderPage(page,focusG);
+ renderPage(page,focusG,keepPos);
+ syncAudioBar();
+}
+/* الدخول المباشر: آخر صفحة وموضع داخل الجلسة، أو من رابط #quran/صفحة/آية، أو الصفحة الأولى */
+function openReaderDirect(){
+ if(!Q.loaded)return;
+ if(Q.hashTarget){
+  var ht=Q.hashTarget;Q.hashTarget=null;
+  var g=(typeof ht.g==="number"&&ht.g>=0&&ht.g<6236&&QURAN_PAGE[ht.g]===ht.page)
+        ?ht.g:pageAyahs[ht.page][0];
+  Q.savedScroll=0;
+  openReader(ht.page,g);
+  return;
+ }
+ if(Q.last>=0){openReader(Q.page,-1,true);return}
+ openReader(1,-1);
 }
 function closeReader(){
+ if(document.body.classList.contains("quran-reader"))Q.savedScroll=$("view-quran").scrollTop;
  stopAudio();
  $("readerBox").style.display="none";
  $("quranHome").style.display="";
  document.body.classList.remove("quran-reader");
+ document.body.classList.remove("quran-tools");
+ Q.tools=false;clearTimeout(quranToolsTimer);
+ $("qSettings").classList.remove("open");
+ $("readerSettings").classList.remove("on");
  $("audioBar").classList.remove("show");
+ $("audioBar").classList.remove("mini");
  renderContinue();
  $("view-quran").scrollTop=0;
 }
-function renderPage(page,focusG){
+/* QURAN-UX-01: إظهار الأدوات باللمس وإخفاؤها تلقائيًا بعد ٣ ثوانٍ */
+var quranToolsTimer=null;
+function readerOpen(){
+ return document.body.classList.contains("quran-reader")
+  &&$("readerBox").style.display!=="none";
+}
+function armQuranToolsTimer(){
+ clearTimeout(quranToolsTimer);
+ quranToolsTimer=setTimeout(function(){
+  if($("qSettings").classList.contains("open")){armQuranToolsTimer();return}
+  var ae=document.activeElement;
+  if(Q.kbFocus&&ae&&ae.closest
+     &&ae.closest(".mushaf-top,.page-nav,#audioBar,nav.tabs,.qsettings")){
+   armQuranToolsTimer();return;
+  }
+  hideQuranTools();
+ },3000);
+}
+function showQuranTools(){
+ if(!readerOpen())return;
+ Q.tools=true;
+ document.body.classList.add("quran-tools");
+ syncAudioBar();
+ armQuranToolsTimer();
+}
+function hideQuranTools(){
+ Q.tools=false;
+ clearTimeout(quranToolsTimer);
+ document.body.classList.remove("quran-tools");
+ $("qSettings").classList.remove("open");
+ $("readerSettings").classList.remove("on");
+ syncAudioBar();
+}
+/* المشغل يظهر مع الأدوات، أو صغيرًا أثناء التلاوة/الإيقاف المؤقت، ويختفي عند عدم الاستخدام */
+function syncAudioBar(){
+ var bar=$("audioBar");
+ var show=readerOpen()&&(Q.tools||Q.isPlaying||Q.playing>=0);
+ bar.classList.toggle("show",show);
+ bar.classList.toggle("mini",show&&!Q.tools);
+ document.body.classList.toggle("quran-mini",show&&!Q.tools);
+}
+/* حفظ آخر موضع: داخل الجلسة + في رابط الصفحة لاستعادته عند إعادة فتح الرابط نفسه */
+function saveQuranPos(){
+ if(!Q.loaded||!readerOpen())return;
+ var g=Q.selected>=0?Q.selected:Q.last;
+ if(g<0)return;
+ try{history.replaceState(null,"","#quran/"+Q.page+"/"+g)}catch(e){}
+}
+function clearQuranHash(){
+ try{
+  if(/^#quran(\/|$)/.test(location.hash))
+   history.replaceState(null,"",location.pathname+location.search);
+ }catch(e){}
+}
+$("view-quran").addEventListener("scroll",function(){
+ if(readerOpen())Q.savedScroll=this.scrollTop;
+},{passive:true});
+/* أي استخدام للأدوات يؤجّل إخفاءها */
+["pointerdown","focusin"].forEach(function(ev){
+ document.addEventListener(ev,function(e){
+  if(!Q.tools||!readerOpen())return;
+  var t=e.target;
+  if(t&&t.closest&&t.closest(".mushaf-top,.page-nav,#audioBar,nav.tabs,.qsettings"))
+   armQuranToolsTimer();
+ },{passive:true});
+});
+function renderPage(page,focusG,keepPos){
  page=Math.max(1,Math.min(604,page));
  Q.page=page;
  var gs=pageAyahs[page];
- Q.last=(typeof focusG==="number"&&focusG>=0)?focusG:gs[0];
+ if(!keepPos)Q.last=(typeof focusG==="number"&&focusG>=0)?focusG:gs[0];
+ if(focusG===-1&&!keepPos&&Q.playing<0)Q.selected=gs[0];
  var html="",i=0;
  while(i<gs.length){
   var s=locOf(gs[i]).s,j=i;
@@ -2239,12 +2422,15 @@ function renderPage(page,focusG){
  applyHighlights();
  updateAudioInfo();
  updateBookmarkUI();
- if(typeof focusG==="number"&&focusG>=0){
+ if(keepPos){
+  $("view-quran").scrollTop=Q.savedScroll||0;
+ }else if(typeof focusG==="number"&&focusG>=0){
   var el=$("mushafBody").querySelector('[data-g="'+focusG+'"]');
   if(el)setTimeout(function(){el.scrollIntoView({block:"center",behavior:"smooth"})},60);
  }else{
   $("view-quran").scrollTop=0;
  }
+ saveQuranPos();
 }
 function applyHighlights(){
  Array.prototype.forEach.call($("mushafBody").querySelectorAll(".ayah"),function(el){
@@ -2284,6 +2470,15 @@ function updateAudioInfo(){
   ?'<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>'
   :'<path d="M8 5.5v13l11-6.5z"/>';
  $("playBtn").setAttribute("aria-label",Q.isPlaying?"إيقاف مؤقت":"تشغيل التلاوة");
+ var cur=Q.playing>=0?Q.playing:(Q.selected>=0?Q.selected:pageAyahs[Q.page][0]);
+ if(RECITERS[Q.reciter].surah){
+  $("abPrev").disabled=locOf(cur).s<=0;
+  $("abNext").disabled=locOf(cur).s>=113;
+ }else{
+  $("abPrev").disabled=cur<=0;
+  $("abNext").disabled=cur>=6235;
+ }
+ syncAudioBar();
 }
 function playG(g){
  if(RECITERS[Q.reciter].surah)g=surahStart[locOf(g).s];
@@ -2341,6 +2536,35 @@ $("qAudio").addEventListener("error",function(){
 $("playBtn").addEventListener("click",startOrPause);
 $("abStop").addEventListener("click",stopAudio);
 $("abBookmark").addEventListener("click",toggleBookmark);
+/* الآية السابقة/التالية في المشغل الصغير (أو السورة السابقة/التالية لقارئ السورة الكاملة) */
+function stepAyah(dir){
+ if(!Q.loaded)return;
+ var cur=Q.playing>=0?Q.playing:(Q.selected>=0?Q.selected:pageAyahs[Q.page][0]);
+ var target;
+ if(RECITERS[Q.reciter].surah){
+  var si=locOf(cur).s+dir;
+  if(si<0||si>113)return;
+  target=surahStart[si];
+ }else{
+  target=cur+dir;
+  if(target<0||target>6235)return;
+ }
+ if(Q.isPlaying||Q.playing>=0){
+  Q.queueEnd=queueEndFor(target);
+  playG(target);
+ }else{
+  Q.selected=target;Q.last=target;
+  if(QURAN_PAGE[target]!==Q.page){renderPage(QURAN_PAGE[target],target)}
+  else{
+   applyHighlights();updateAudioInfo();updateBookmarkUI();saveQuranPos();
+   var el=$("mushafBody").querySelector('[data-g="'+target+'"]');
+   if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
+  }
+ }
+ if(Q.tools)armQuranToolsTimer();
+}
+$("abPrev").addEventListener("click",function(){stepAyah(-1)});
+$("abNext").addEventListener("click",function(){stepAyah(1)});
 $("bookmarkBtn").addEventListener("click",toggleBookmark);
 $("reciterSel").innerHTML=
  '<optgroup label="تلاوة آيةً آية — مع متابعة القراءة">'
@@ -2374,12 +2598,14 @@ $("fontPlus").addEventListener("click",function(){setFont(Q.font+2)});
 $("fontMinus").addEventListener("click",function(){setFont(Q.font-2)});
 setFont(Q.font);
 /* تنقّل وبحث */
+var suppressAyahClickUntil=0;
 $("mushafBody").addEventListener("click",function(e){
+ if(Date.now()<suppressAyahClickUntil)return;
  var el=e.target.closest?e.target.closest(".ayah"):null;
  if(!el)return;
  Q.selected=+el.getAttribute("data-g");
  Q.last=Q.selected;
- applyHighlights();updateAudioInfo();updateBookmarkUI();
+ applyHighlights();updateAudioInfo();updateBookmarkUI();saveQuranPos();
 });
 $("pageNext").addEventListener("click",function(){if(Q.page<604)renderPage(Q.page+1,-1)});
 $("pagePrev").addEventListener("click",function(){if(Q.page>1)renderPage(Q.page-1,-1)});
@@ -2422,18 +2648,53 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-qtab]"),function(b
   $("juzPane").style.display=juz?"":"none";
  });
 });
-var touchX=null;
-$("mushafPage").addEventListener("touchstart",function(e){touchX=e.touches[0].clientX},{passive:true});
+/* لمسة على الصفحة تُظهر الأدوات، ولمسة أخرى تخفيها؛
+   ضغط آية يحدّدها ويُظهر الأدوات، وضغط الآية المحدّدة نفسها يخفيها.
+   الحركة (تمرير/سحب) لا تُبدّل الأدوات ولا تحدّد آية بالخطأ. */
+var tapStart=null;
+$("mushafPage").addEventListener("pointerdown",function(e){
+ Q.kbFocus=false;
+ tapStart={x:e.clientX,y:e.clientY,t:Date.now()};
+},{passive:true});
+$("mushafPage").addEventListener("pointerup",function(e){
+ if(!tapStart)return;
+ var dx=e.clientX-tapStart.x,dy=e.clientY-tapStart.y,dt=Date.now()-tapStart.t;
+ tapStart=null;
+ if(Math.abs(dx)>14||Math.abs(dy)>14||dt>500)return;
+ var el=e.target.closest?e.target.closest(".ayah"):null;
+ if(el){
+  var g=+el.getAttribute("data-g");
+  if(Q.tools&&g===Q.selected)hideQuranTools();
+  else showQuranTools();
+ }else if(Q.tools)hideQuranTools();
+ else showQuranTools();
+},{passive:true});
+$("mushafPage").addEventListener("pointercancel",function(){tapStart=null},{passive:true});
+/* السحب لليسار: الصفحة التالية — السحب لليمين: الصفحة السابقة */
+var touchStart=null;
+$("mushafPage").addEventListener("touchstart",function(e){
+ touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()};
+},{passive:true});
 $("mushafPage").addEventListener("touchend",function(e){
- if(touchX===null)return;
- var dx=e.changedTouches[0].clientX-touchX;touchX=null;
- if(dx>70&&Q.page<604)renderPage(Q.page+1,-1);
- else if(dx<-70&&Q.page>1)renderPage(Q.page-1,-1);
+ if(!touchStart)return;
+ var dx=e.changedTouches[0].clientX-touchStart.x;
+ var dy=e.changedTouches[0].clientY-touchStart.y;
+ var dt=Date.now()-touchStart.t;
+ touchStart=null;
+ if(Math.abs(dx)>14||Math.abs(dy)>14)suppressAyahClickUntil=Date.now()+450;
+ if(Math.abs(dx)>=64&&Math.abs(dx)>Math.abs(dy)*1.4&&dt<900){
+  if(dx<0&&Q.page<604)renderPage(Q.page+1,-1);
+  else if(dx>0&&Q.page>1)renderPage(Q.page-1,-1);
+  if(Q.tools)armQuranToolsTimer();
+ }
 },{passive:true});
 document.addEventListener("keydown",function(e){
+ if(e.key==="Tab")Q.kbFocus=true;
  if(!$("view-quran").classList.contains("active")||$("readerBox").style.display==="none")return;
+ if(e.key==="Tab"&&!Q.tools)showQuranTools();
  if(e.key==="ArrowLeft"&&Q.page<604)renderPage(Q.page+1,-1);
  if(e.key==="ArrowRight"&&Q.page>1)renderPage(Q.page-1,-1);
+ if(e.key==="Escape")hideQuranTools();
 });
 
 
@@ -2441,6 +2702,15 @@ buildControls();buildDial();renderAdhkar();
 $("foot").textContent=t().foot;
 tick();
 setInterval(tick,1000);
+/* إعادة فتح رابط المصحف نفسه (#quran/صفحة/آية) تستعيد آخر موضع مباشرة في وضع القراءة */
+(function(){
+ var m=/^#quran\/(\d+)(?:\/(\d+))?$/.exec(location.hash||"");
+ if(!m)return;
+ var pg=parseInt(m[1],10);
+ if(pg<1||pg>604)return;
+ Q.hashTarget={page:pg,g:m[2]!==undefined?parseInt(m[2],10):-1};
+ showView("quran");
+})();
 </script>
 </body>
 </html>
