@@ -127,7 +127,6 @@ select#city option{background:#fff;color:var(--ink);font-size:16px}
 .bell.on{background:#f0e3c8}
 .bell.on svg{stroke:#9a7535;fill:rgba(154,117,53,.25)}
 .prow.next .bell svg{stroke:#fff}.prow.next .bell.on{background:#fff}.prow.next .bell.on svg{stroke:#9a7535}
-.next-badge{font-size:11px;font-weight:800;color:#9a7535;background:#fff;border-radius:99px;padding:2px 9px;margin-inline-start:8px;vertical-align:2px}
 
 .xrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px dashed var(--line2)}
 .xrow:last-child{border-bottom:none}
@@ -424,7 +423,6 @@ select#city{font-size:21px;color:#2a2013;padding:0 22px 0 0;min-height:28px;line
 .prow.next .nm{color:#fff;font-size:19px}
 .prow.next .tm{color:#fff}
 .prow.next .rel{color:#f7ecd2}
-.next-badge{background:#fff3d6;color:#6f5527}
 .xrow{background:#f8f1de;border:1px solid #eee1c6}
 .xrow .xn{color:#5c4d3a;font-weight:700}
 .xrow .xt{color:#43331a}
@@ -1377,6 +1375,29 @@ mark.qs-mark{background:rgba(232,207,150,.85);color:inherit;border-radius:5px;
   .hero-in>div:first-child{column-gap:10px}
   .next-lbl,.count-lbl{font-size:12px}
 }
+/* ===== تبسيط الشاشة الرئيسية: التنبيهات والأوقات الإضافية في المزيد ===== */
+#view-times #plist{gap:7px}
+#view-times .prow{padding-inline:14px}
+#view-more .more-sec{margin-top:12px}
+#view-more .more-sec h2 svg{fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#view-more .more-sec .sec-note{color:var(--muted);font-size:13px;font-weight:600;line-height:1.7;margin:-4px 0 8px}
+.bell-row{display:flex;align-items:center;gap:13px;padding:11px 4px;border-bottom:1px dashed var(--line2)}
+.bell-row:last-child{border-bottom:none}
+.bell-row .ic{width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:grid;place-items:center;background:#f0e2c2}
+.bell-row .ic svg{width:22px;height:22px;stroke:#6f5527;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bell-row .bnm{font-size:17px;font-weight:700;color:#2a2013;line-height:1.35}
+.bell-row .bstate{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.4}
+.bell-row .btm{margin-inline-start:auto;font-size:19px;font-weight:700;color:#352818;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bell-row .btm small{font-size:12px;color:var(--muted);font-weight:600}
+#view-more .bell{width:44px;height:44px;flex:0 0 44px;border-radius:14px}
+#view-more .bell svg{width:21px;height:21px}
+#view-more #xlist{display:block}
+#view-more .xrow{flex-direction:row;justify-content:space-between;text-align:start;
+  padding:12px 4px;background:none;border:none;border-bottom:1px dashed var(--line2);border-radius:0}
+#view-more .xrow:last-child{border-bottom:none}
+#view-more .xrow .xn{font-size:15.5px;justify-content:flex-start;white-space:normal}
+#view-more .xrow .xn svg{display:block}
+#view-more .xrow .xt{font-size:17px}
 /* اسم التطبيق في الشريط العلوي بدل التاريخ الميلادي */
 .app-name{font-family:"Amiri",serif;font-size:20px;font-weight:700;color:#8a6a33;
   line-height:1.25;white-space:nowrap}
@@ -1433,24 +1454,12 @@ mark.qs-mark{background:rgba(232,207,150,.85);color:inherit;border-radius:5px;
       </div>
     </section>
 
-    <div class="minirow">
-      <div class="mini"><span class="t"><svg viewBox="0 0 24 24"><path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 8V4M9.5 5.5 12 3l2.5 2.5"/></svg><span data-i18n="sunrise">الشروق</span></span><span class="v" id="miniSunrise">--:--</span></div>
-      <div class="mini"><span class="t"><svg viewBox="0 0 24 24"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg><span data-i18n="lastThird">الثلث الأخير</span></span><span class="v" id="miniThird">--:--</span></div>
-    </div>
-
     <div class="grid">
       <section class="card" aria-label="مواقيت اليوم">
         <div id="plist"></div>
       </section>
 
       <div style="display:grid;gap:18px">
-        <section class="card">
-          <h2>
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg>
-            <span data-i18n="extraTimes">أوقات إضافية</span>
-          </h2>
-          <div id="xlist"></div>
-        </section>
         <section class="card">
           <div class="verse">﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾</div>
           <div class="verse-src" data-i18n="verseSrc">سورة النساء — ١٠٣</div>
@@ -1563,7 +1572,7 @@ mark.qs-mark{background:rgba(232,207,150,.85);color:inherit;border-radius:5px;
         <select id="hourFmt"><option value="24">24</option><option value="12">12</option></select>
       </div>
       <div class="set-row">
-        <div class="sl"><b data-i18n="alerts">تنبيهات الأذان</b><span data-i18n="alertsSub">تعمل أثناء فتح الصفحة — فعّل الجرس بجانب كل صلاة</span></div>
+        <div class="sl"><b data-i18n="alerts">تنبيهات الأذان</b><span data-i18n="alertsSub">تعمل أثناء فتح الصفحة — التحكم من «تنبيهات الصلاة» في المزيد</span></div>
         <button class="chipbtn" id="notifBtn" type="button" data-i18n="enableNotif">تفعيل إشعارات المتصفح</button>
       </div>
     </section>
@@ -1715,6 +1724,21 @@ mark.qs-mark{background:rgba(232,207,150,.85);color:inherit;border-radius:5px;
         <span><b>المساجد</b><span>مساجد معروفة قريبة من مدينتك</span></span>
         <span class="chev">‹</span>
       </button>
+    </section>
+    <section class="card more-sec" aria-label="تنبيهات الصلاة">
+      <h2>
+        <svg viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-1.8 3h15.6z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>
+        تنبيهات الصلاة
+      </h2>
+      <p class="sec-note">فعّل أو عطّل تنبيه كل صلاة. تعمل التنبيهات أثناء فتح الصفحة.</p>
+      <div id="bellList"></div>
+    </section>
+    <section class="card more-sec" aria-label="أوقات إضافية">
+      <h2>
+        <svg viewBox="0 0 24 24"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg>
+        <span data-i18n="extraTimes">أوقات إضافية</span>
+      </h2>
+      <div id="xlist"></div>
     </section>
     <section class="card" style="margin-top:12px;text-align:center">
       <div class="verse">اللهم صلِّ وسلِّم وبارك على نبينا محمد ﷺ</div>
@@ -2060,7 +2084,7 @@ var I18N={
   tasbeeh:"المسبحة",tasNext:"الذكر التالي ←",reset:"تصفير",cal30:"رزنامة ٣٠ يومًا",
   settings:"الإعدادات",method:"طريقة الحساب",methodSub2:"زاوية الفجر والعشاء",
   madhab:"مذهب العصر",madhabSub:"طول الظل",shafii:"الجمهور (شافعي/مالكي/حنبلي)",hanafi:"الحنفي",
-  hourFmt:"صيغة الساعة",alerts:"تنبيهات الأذان",alertsSub:"تعمل أثناء فتح الصفحة — فعّل الجرس بجانب كل صلاة",
+  hourFmt:"صيغة الساعة",alerts:"تنبيهات الأذان",alertsSub:"تعمل أثناء فتح الصفحة — التحكم من «تنبيهات الصلاة» في المزيد",
   enableNotif:"تفعيل إشعارات المتصفح",adjust:"تعديل يدوي (دقائق)",adjustSub:"لمطابقة تقويم مسجدك",
   calcNote:"تُحسب المواقيت فلكيًا على جهازك من إحداثيات المدينة، دون اتصال بخادم. قد تختلف دقيقة أو دقيقتين عن تقاويم مطبوعة — استخدم التعديل اليدوي للمطابقة التامة. الإعدادات تبقى لهذه الجلسة.",
   tabTimes:"الأوقات",tabQibla:"القبلة",tabAdhkar:"الأذكار",tabCal:"الرزنامة",tabSettings:"الإعدادات",
@@ -2110,6 +2134,17 @@ var S={
  times:null, dateKey:"", alerted:{}, heading:null, adhMode:"morning",
  adhCount:{}, tasIdx:0, tasCount:0, tasRounds:0
 };
+/* حفظ حالة أجراس التنبيه على الجهاز لتُستعاد بعد إعادة فتح التطبيق */
+var BELLS_KEY="awqat-bells-v1";
+try{
+ var savedBells=JSON.parse(localStorage.getItem(BELLS_KEY)||"null");
+ if(savedBells)PRAYERS.forEach(function(p){
+  if(typeof savedBells[p]==="boolean")S.bells[p]=savedBells[p];
+ });
+}catch(e){}
+function saveBells(){
+ try{localStorage.setItem(BELLS_KEY,JSON.stringify(S.bells))}catch(e){}
+}
 function t(){return I18N.ar}
 function $(id){return document.getElementById(id)}
 
@@ -2240,20 +2275,36 @@ function renderList(){
  PRAYERS.forEach(function(p){
   html+='<div class="prow" id="row-'+p+'">'
    +'<div class="ic"><svg viewBox="0 0 24 24">'+ICONS[p]+'</svg></div>'
-   +'<div><div class="nm">'+L.names[p]+'<span class="next-badge" style="display:none">'+L.nextBadge+'</span></div>'
+   +'<div><div class="nm">'+L.names[p]+'</div>'
    +'<div class="rel" id="rel-'+p+'"></div></div>'
    +'<div class="tm">'+fmtTime(S.times[p])+'</div>'
-   +'<button type="button" class="bell'+(S.bells[p]?" on":"")+'" data-bell="'+p+'" aria-label="'+L.names[p]+'" aria-pressed="'+S.bells[p]+'">'
-   +'<svg viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-1.8 3h15.6z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></button>'
    +'</div>';
  });
  $("plist").innerHTML=html;
+ renderBells();
+}
+function renderBells(){
+ var L=t(),html="";
+ PRAYERS.forEach(function(p){
+  html+='<div class="bell-row">'
+   +'<div class="ic"><svg viewBox="0 0 24 24">'+ICONS[p]+'</svg></div>'
+   +'<div><div class="bnm">'+L.names[p]+'</div>'
+   +'<div class="bstate">'+(S.bells[p]?"التنبيه مفعّل":"التنبيه معطّل")+'</div></div>'
+   +'<div class="btm">'+fmtTime(S.times[p])+'</div>'
+   +'<button type="button" class="bell'+(S.bells[p]?" on":"")+'" data-bell="'+p+'" aria-label="تنبيه '+L.names[p]+'" aria-pressed="'+S.bells[p]+'">'
+   +'<svg viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-1.8 3h15.6z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></button>'
+   +'</div>';
+ });
+ $("bellList").innerHTML=html;
  Array.prototype.forEach.call(document.querySelectorAll("[data-bell]"),function(b){
   b.addEventListener("click",function(){
    var p=b.getAttribute("data-bell");
    S.bells[p]=!S.bells[p];
+   saveBells();
    b.classList.toggle("on",S.bells[p]);
    b.setAttribute("aria-pressed",S.bells[p]);
+   var st=b.parentNode.querySelector(".bstate");
+   if(st)st.textContent=S.bells[p]?"التنبيه مفعّل":"التنبيه معطّل";
   });
  });
 }
@@ -2268,7 +2319,6 @@ function renderExtra(now){
   {n:L.lastThird,v:tm.maghrib+night*2/3,ic:'<path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/>'},
   {n:L.dayLength,txt:fmtPlain(tm.maghrib-tm.sunrise),ic:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'}
  ];
- $("miniThird").textContent=fmtPlain(tm.maghrib+night*2/3);
  $("xlist").innerHTML=rows.map(function(r){
   return '<div class="xrow"><div class="xn"><svg viewBox="0 0 24 24">'+r.ic+'</svg>'+r.n+'</div>'
         +'<div class="xt">'+(r.txt||fmtPlain(r.v))+'</div></div>';
@@ -2282,7 +2332,6 @@ function renderDates(now){
    {day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(base);
  }catch(e){$("hijri").textContent=""}
  $("arcRise").textContent=fmtPlain(S.times.sunrise);
- $("miniSunrise").textContent=fmtPlain(S.times.sunrise);
  $("arcSet").textContent=fmtPlain(S.times.maghrib);
 }
 function tick(){
@@ -2316,7 +2365,6 @@ function tick(){
   var isNext=(next.p===p&&!next.tomorrow);
   row.classList.toggle("next",isNext);
   row.classList.toggle("done",S.times[p]<=nowMin&&!isNext);
-  row.querySelector(".next-badge").style.display=isNext?"":"none";
   var diff=(S.times[p]-nowMin)*60;
   $("rel-"+p).textContent=diff>0?L.inWord+" "+fmtDurWords(diff):L.agoWord+" "+fmtDurWords(-diff);
  });
